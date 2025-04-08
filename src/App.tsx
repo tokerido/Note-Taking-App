@@ -4,7 +4,7 @@ import NotesList from './components/NotesList.tsx';
 import Pagination from './components/Pagination.tsx';
 import axios from 'axios';
 import { Note } from './types.ts'
-
+// gg
 
 
 const App: React.FC = () => {
