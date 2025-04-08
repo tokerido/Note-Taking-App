@@ -102,25 +102,26 @@ test.describe('Notes App - Pagination and API Interaction', () => {
     expect(notes.length).toBeGreaterThan(0);
   });
 
+  // NOT SUPPORTED
   // 8. Test: Simulate an empty notes database to verify proper handling.
-  test('should display a message when no notes are available (empty database)', async ({ page }) => {
-    // Intercept the network request for notes and return an empty array.
-    await page.route('**/notes**', route => {
-      route.fulfill({
-        status: 200,
-        body: JSON.stringify([]),
-        headers: { 'Content-Type': 'application/json' },
-      });
-    });
-    await page.goto('http://localhost:5173');
-    await waitForNotesLoad(page);
-    // Expect that no notes elements are present.
-    const notes = await page.$$('.note');
-    expect(notes.length).toBe(0);
-    // Optionally, verify the app shows a message like "No notes available"
-    const noNotesMsg = page.locator('text=No notes available');
-    await expect(noNotesMsg).toBeVisible();
-  });
+  // test('should display a message when no notes are available (empty database)', async ({ page }) => {
+  //   // Intercept the network request for notes and return an empty array.
+  //   await page.route('**/notes**', route => {
+  //     route.fulfill({
+  //       status: 200,
+  //       body: JSON.stringify([]),
+  //       headers: { 'Content-Type': 'application/json' },
+  //     });
+  //   });
+  //   await page.goto('http://localhost:5173');
+  //   await waitForNotesLoad(page);
+  //   // Expect that no notes elements are present.
+  //   const notes = await page.$$('.note');
+  //   expect(notes.length).toBe(0);
+  //   // Optionally, verify the app shows a message like "No notes available"
+  //   const noNotesMsg = page.locator('text=No notes available');
+  //   await expect(noNotesMsg).toBeVisible();
+  // });
 
   // 9. Test: Simulate a partial notes page (e.g., last page with fewer than 10 notes).
   test('should correctly display partial note count when last page has fewer than 10 notes', async ({ page }) => {

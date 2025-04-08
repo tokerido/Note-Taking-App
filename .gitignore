@@ -22,3 +22,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+
+test-results/*
+presubmission.sh
+eslint.config.js
+vite.config.ts
+src/vite-env.d.ts
+public
+src/assets
+*.json
+!package.json
