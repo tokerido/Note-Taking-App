@@ -27,10 +27,11 @@ dist-ssr
 test-results/*
 presubmission.sh
 eslint.config.js
-vite.config.ts
 src/vite-env.d.ts
 public
 src/assets
 *.json
 !package.json
-!data/notes.json
+!tsconfig.app.json
+!tsconfig.json
+!tsconfig.node.json
