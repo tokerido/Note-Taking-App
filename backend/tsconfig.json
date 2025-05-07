@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES6", // Target modern JavaScript
+    "module": "ESNext", // Use ES modules
+    "strict": true, // Enable strict type-checking
+    "esModuleInterop": true, // Allow default imports from CommonJS modules
+    "moduleResolution": "node", // Resolve modules like Node.js
+    "allowSyntheticDefaultImports": true, // Allow default imports
+    "outDir": "./dist", // Output directory for compiled files
+    "rootDir": "./", // Root directory of your source files
+    "skipLibCheck": true // Skip type checking of declaration files
+  },
+  "include": ["**/*.ts"], // Include all TypeScript files
+  "exclude": ["node_modules", "dist"] // Exclude unnecessary files
+}

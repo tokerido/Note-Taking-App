@@ -12,8 +12,10 @@ export interface NoteDocument extends Document {
 const noteSchema = new mongoose.Schema({
     title: { type: String, required: true },
     author: {
-        name: { type: String, required: true },
-        email: { type: String, required: true },
+        type: {
+            name: { type: String, required: true },
+            email: { type: String, required: true }
+        },
         required: false
     },
     content: { type: String, required: true },
