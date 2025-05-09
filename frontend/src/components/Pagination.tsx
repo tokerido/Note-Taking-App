@@ -1,14 +1,13 @@
 import React from 'react';
 import { PaginationProps } from '../types';
 
-
 const Pagination: React.FC<PaginationProps> = ({ currentPage, totalPages, onPageChange }) => {
   // Determine which page buttons to show
   const getPageButtons = () => {
     let buttonsArr = [];
-    
+
     if (totalPages <= 5) {
-      for(let i = 1; i <= totalPages; i++) {
+      for (let i = 1; i <= totalPages; i++) {
         buttonsArr.push(i);
       }
     } else {
@@ -25,23 +24,27 @@ const Pagination: React.FC<PaginationProps> = ({ currentPage, totalPages, onPage
 
   const pageButtons = getPageButtons();
 
+  if (totalPages === 0) {
+    return null; // Hide pagination when there are no notes
+  }
+
   return (
     <div className="pagination">
-      <button 
-        name="first" 
-        onClick={() => onPageChange(1)} 
+      <button
+        name="first"
+        onClick={() => onPageChange(1)}
         disabled={currentPage === 1}
       >
         First
       </button>
-      <button 
-        name="previous" 
-        onClick={() => onPageChange(currentPage - 1)} 
+      <button
+        name="previous"
+        onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
       >
         Previous
       </button>
-      
+
       {pageButtons.map(page => (
         <button
           key={page}
@@ -52,17 +55,17 @@ const Pagination: React.FC<PaginationProps> = ({ currentPage, totalPages, onPage
           {page}
         </button>
       ))}
-      
-      <button 
-        name="next" 
-        onClick={() => onPageChange(currentPage + 1)} 
+
+      <button
+        name="next"
+        onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
       >
         Next
       </button>
-      <button 
-        name="last" 
-        onClick={() => onPageChange(totalPages)} 
+      <button
+        name="last"
+        onClick={() => onPageChange(totalPages)}
         disabled={currentPage === totalPages}
       >
         Last

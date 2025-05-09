@@ -10,6 +10,11 @@ export interface Note {
 
 export interface NotesListProps {
   notes: Note[];
+  onEditNote: (
+    id: string,
+    updatedNote: { title: string; author: { name: string; email: string }; content: string }
+  ) => void;
+  onDeleteNote: (id: string) => void;
 }
 
 export interface PaginationProps {

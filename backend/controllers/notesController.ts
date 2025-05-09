@@ -2,33 +2,44 @@ import { Request, Response , NextFunction} from 'express';
 import * as notesService from '../services/notesService';
 import { CustomError } from '../utils/errorHandler';
 import { count } from 'console';
+import Note from "../models/Note";
 
 export const createNote = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    if (!req.body.title || !req.body.content) {
-      const error = new Error('Title and content are required') as CustomError;
-      error.status = 400; // Bad Request
-      throw error;
+    try {
+        const { title, content, author } = req.body;
+
+        // Validate input
+        if (!title || !content) {
+            return res.status(400).json({ message: "Title and content are required" });
+        }
+
+        // Validate author structure
+        if (author && (!author.name || !author.email)) {
+            return res.status(400).json({ message: "Author must have a name and email" });
+        }
+
+        // Create the note
+        const newNote = await notesService.createNote({ title, content, author });
+        res.status(201).json(newNote);
+    } catch (error) {
+        next(error);
     }
-    const newNote = await notesService.createNote(req.body);
-    res.status(201).json(newNote);
-  } catch (e) {
-    next(e);
-  }
 };
 
 export const getNotes = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const page = parseInt(req.query.page as string) || 1; // Default to page 1
-        const perPage = parseInt(req.query.perPage as string) || 10; // Default to 10 items per page
-        const {notes, count} = await notesService.getNotes(page, perPage);
-        res.set('X-Total-Count', count.toString());
-        res.status(200).json(notes);
-    } catch (e) {
-        next(e)
+      const page = parseInt(req.query._page as string) || 1;
+      const perPage = parseInt(req.query._per_page as string) || 10;
+  
+      const { notes, count } = await notesService.getNotes(page, perPage);
+      console.log('count:', count); // Added console.log
+      res.setHeader('X-Total-Count', count.toString());
+      res.setHeader('Access-Control-Expose-Headers', 'X-Total-Count'); // Add this line
+      res.status(200).json(notes);
+    } catch (error) {
+      next(error);
     }
-    
-};
+  };
 
 export const getNoteById = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -88,16 +99,21 @@ export const updateNoteByIndex = async (req: Request, res: Response, next: NextF
 
 export const deleteNoteById = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const deletedNote = await notesService.deleteNoteById(req.params.id);
-        if (deletedNote) {
-            res.status(204);
-        } else {
-            res.status(404).json({ message: 'Note not found' });
-        }
+      const { id } = req.params;
+      console.log('Deleting note with ID:', id); // Added debug log
+      const deletedNote = await notesService.deleteNoteById(req.params.id);
+      if (deletedNote) {
+        console.log('Note deleted successfully:', id); // Added debug log
+        res.status(204).send();
+      } else {
+        console.log('Note not found:', id); // Added debug log
+        res.status(404).json({ message: 'Note not found' });
+      }
     } catch (e) {
-        next(e);
+      console.error('Error deleting note:', e); // Added debug log
+      next(e);
     }
-};
+  };
 
 export const deleteNoteByIndex = async (req: Request, res: Response, next: NextFunction) => {
     try {

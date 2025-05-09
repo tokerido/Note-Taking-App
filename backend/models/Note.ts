@@ -1,24 +1,33 @@
-import mongoose, { Document, Schema} from "mongoose";
+import mongoose, { Schema, Document } from 'mongoose';
 
-export interface NoteDocument extends Document {
-    title: string;
-    author: {
-        name: string;
-        email: string;
-    } | null;
-    content: string;
-};
+export interface Author {
+  name: string;
+  email: string;
+}
 
-const noteSchema = new mongoose.Schema({
+export interface NoteInput {
+  title: string;
+  content: string;
+  author: Author;
+}
+
+export interface NoteDocument extends NoteInput, Document {
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const NoteSchema: Schema = new Schema(
+  {
     title: { type: String, required: true },
-    author: {
-        type: {
-            name: { type: String, required: true },
-            email: { type: String, required: true }
-        },
-        required: false
-    },
     content: { type: String, required: true },
-});
+    author: {
+      name: { type: String, required: true },
+      email: { type: String, required: true },
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
 
-export default mongoose.model('Note', noteSchema);
+export default mongoose.model<NoteDocument>('Note', NoteSchema);
