@@ -1,18 +1,14 @@
-export interface Note {
-  _id: string;
-  title: string;
-  content: string;
-  author: {
-    name: string;
-    email: string;
-  };
+import { NoteInput } from "../../backend/models/Note.ts";
+
+export interface Note extends NoteInput {
+  _id: string; // This corresponds to the MongoDB ObjectId
 }
 
 export interface NotesListProps {
   notes: Note[];
   onEditNote: (
     id: string,
-    updatedNote: { title: string; author: { name: string; email: string }; content: string }
+    updatedNote: Note
   ) => void;
   onDeleteNote: (id: string) => void;
 }

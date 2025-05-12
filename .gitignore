@@ -24,7 +24,7 @@ dist-ssr
 *.sw?
 
 
-test-results/*
+forntend/test-results/*
 presubmission.sh
 eslint.config.js
 src/vite-env.d.ts

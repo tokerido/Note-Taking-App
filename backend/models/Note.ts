@@ -7,8 +7,8 @@ export interface Author {
 
 export interface NoteInput {
   title: string;
+  author: Author | null;
   content: string;
-  author: Author;
 }
 
 export interface NoteDocument extends NoteInput, Document {
@@ -19,14 +19,15 @@ export interface NoteDocument extends NoteInput, Document {
 const NoteSchema: Schema = new Schema(
   {
     title: { type: String, required: true },
-    content: { type: String, required: true },
     author: {
-      name: { type: String, required: true },
-      email: { type: String, required: true },
+      type: {
+        name: { type: String, required: true },
+        email: { type: String, required: true }
+      },
+      required: false,
+      default: null
     },
-  },
-  {
-    timestamps: true,
+    content: { type: String, required: true }
   }
 );
 

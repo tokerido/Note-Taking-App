@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 //import logger from './middlewares/logger';
-import notesRoutes from './routes/notesRoutes.js';
+import notesRoutes from './routes/notesRoutes';
 
 const app = express();
 

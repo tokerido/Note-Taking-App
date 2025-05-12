@@ -6,6 +6,71 @@ async function waitForNotesLoad(page: Page) {
   await page.waitForTimeout(500);
 }
 
+test.describe('@crud CRUD Operations', () => {
+  test('should create a new note', async ({ page }) => {
+    await page.goto('http://localhost:3000'); // Replace with your frontend URL
+
+    // Fill in the new note title
+    await page.fill('input[placeholder="Write a new note title..."]', 'New Note Title Frontend');
+
+    // Fill in the new note author name
+    await page.fill('input[placeholder="Write a new note author name..."]', 'John Doe');
+
+    // Fill in the new note author email
+    await page.fill('input[placeholder="Write a new note author email..."]', 'john@example.com');
+
+    // Fill in the new note content
+    await page.fill('textarea[placeholder="Write a new note content..."]', 'This is a new note.');
+
+    // Click "Add Note" button
+    await page.click('button:has-text("Add Note")');
+
+    // Verify the new note appears in the list
+    const note = await page.locator('.note').last();
+    await expect(note).toContainText('New Note Title Frontend');
+    await expect(note).toContainText('John Doe');
+    await expect(note).toContainText('This is a new note.');
+  });
+
+  test('should display notes', async ({ page }) => {
+    await page.goto('http://localhost:3000');
+
+    // Verify that notes are displayed
+    const notes = await page.$$('.note');
+    await waitForNotesLoad(page);
+    await expect(notes.length).toBeGreaterThan(0);
+  });
+
+  test('should update a note', async ({ page }) => {
+    await page.goto('http://localhost:3000');
+
+    // Click "Edit" button for the first note
+    await page.click('button:has-text("Edit")'); // Adjust if there's a specific selector for the edit button
+
+    // Update the note content
+    await page.fill('textarea', 'Updated note content');
+
+    // Click "Save" button
+    await page.click('button:has-text("Save")');
+
+    // Verify the note content is updated
+    const note = await page.locator('.note').first();
+    await waitForNotesLoad(page);
+    await expect(note).toContainText('Updated note content');
+  });
+
+  test('should delete a note', async ({ page }) => {
+    await page.goto('http://localhost:3000');
+
+    // Click "Delete" button for the first note
+    await page.click('button:has-text("Delete")');
+
+    // Verify the note is removed from the list
+    const notes = await page.locator('.note');
+    await expect(notes).toHaveCount(9); // Assuming there were initially 10 notes
+  });
+});
+
 test.describe('Notes App - Pagination and API Interaction', () => {
 
   // 1. Test: On initial load, verify that 10 notes are displayed.
