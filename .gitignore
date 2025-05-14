@@ -23,7 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-backend/log.txt
+log.txt
 forntend/test-results/*
 presubmission.sh
 eslint.config.js
