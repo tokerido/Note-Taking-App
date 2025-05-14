@@ -4,10 +4,13 @@
   "main": "server.ts",
   "type": "module",
   "scripts": {
-    "start": "tsx server.ts",
-    "dev": "tsx watch server.ts",
+    "build": "tsc",
+    "prestart": "npm run build",
+    "start": "node dist/server.js",
+    "predev": "npm run build",
+    "dev": "set NODE_ENV=dev && nodemon dist/server.js",
     "stop": "kill-port 3001",
-    "test":"jest"
+    "test": "jest"
   },
   "keywords": [],
   "author": "",

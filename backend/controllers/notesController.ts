@@ -1,6 +1,6 @@
 import { Request, Response , NextFunction} from 'express';
-import * as notesService from '../services/notesService';
-import { CustomError } from '../utils/errorHandler';
+import * as notesService from '../services/notesService.js';
+import { CustomError } from '../utils/errorHandler.js';
 import { count } from 'console';
 import Note from "../models/Note";
 

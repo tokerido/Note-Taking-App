@@ -8,7 +8,7 @@ import {
   deleteNoteByIndex,
   updateNoteByIndex,
   getNoteByIndex
-} from '../controllers/notesController';
+} from '../controllers/notesController.js';
 
 const router = express.Router();
 

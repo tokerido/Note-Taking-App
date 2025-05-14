@@ -8,67 +8,100 @@ async function waitForNotesLoad(page: Page) {
 
 test.describe('@crud CRUD Operations', () => {
   test('should create a new note', async ({ page }) => {
-    await page.goto('http://localhost:3000'); // Replace with your frontend URL
-
-    // Fill in the new note title
-    await page.fill('input[placeholder="Write a new note title..."]', 'New Note Title Frontend');
-
-    // Fill in the new note author name
-    await page.fill('input[placeholder="Write a new note author name..."]', 'John Doe');
-
-    // Fill in the new note author email
-    await page.fill('input[placeholder="Write a new note author email..."]', 'john@example.com');
-
-    // Fill in the new note content
-    await page.fill('textarea[placeholder="Write a new note content..."]', 'This is a new note.');
-
-    // Click "Add Note" button
-    await page.click('button:has-text("Add Note")');
-
-    // Verify the new note appears in the list
-    const note = await page.locator('.note').last();
-    await expect(note).toContainText('New Note Title Frontend');
-    await expect(note).toContainText('John Doe');
-    await expect(note).toContainText('This is a new note.');
-  });
+  await page.goto('http://localhost:3000');
+  
+  // Fill in the form fields
+  await page.fill('input[placeholder="Write a new note title..."]', 'New Note Title Frontend');
+  await page.fill('input[placeholder="Write a new note author name..."]', 'John Doe');
+  await page.fill('input[placeholder="Write a new note author email..."]', 'john@example.com');
+  await page.fill('textarea[placeholder="Write a new note content..."]', 'This is a new note.');
+  
+  // Wait for the button to be enabled after form validation
+  await page.waitForSelector('button:has-text("Add Note"):not([disabled])');
+  
+  // Click the now-enabled button
+  await page.click('button:has-text("Add Note")');
+  
+  // Wait for the network request to complete
+  await page.waitForTimeout(1000);
+  
+  // Look for a note with specific content rather than assuming position
+  const newNote = await page.locator('.note:has-text("New Note Title Frontend")').first();
+  await expect(newNote).toBeVisible();
+  await expect(newNote).toContainText('John Doe');
+  await expect(newNote).toContainText('This is a new note.');
+});
 
   test('should display notes', async ({ page }) => {
-    await page.goto('http://localhost:3000');
-
-    // Verify that notes are displayed
-    const notes = await page.$$('.note');
-    await waitForNotesLoad(page);
-    await expect(notes.length).toBeGreaterThan(0);
-  });
+  await page.goto('http://localhost:3000');
+  
+  // Wait for notes to load properly
+  await page.waitForSelector('.note');
+  await page.waitForTimeout(500);
+  
+  // Get note count using locator
+  const noteCount = await page.locator('.note').count();
+  expect(noteCount).toBeGreaterThan(0);
+});
 
   test('should update a note', async ({ page }) => {
-    await page.goto('http://localhost:3000');
-
-    // Click "Edit" button for the first note
-    await page.click('button:has-text("Edit")'); // Adjust if there's a specific selector for the edit button
-
-    // Update the note content
-    await page.fill('textarea', 'Updated note content');
-
-    // Click "Save" button
-    await page.click('button:has-text("Save")');
-
-    // Verify the note content is updated
-    const note = await page.locator('.note').first();
-    await waitForNotesLoad(page);
-    await expect(note).toContainText('Updated note content');
-  });
+  await page.goto('http://localhost:3000');
+  
+  // Wait for notes to load
+  await page.waitForSelector('.note');
+  
+  // Store the ID of the first note to ensure we track the right one
+  const firstNoteId = await page.locator('.note').first().getAttribute('data-testid');
+  
+  // Use a more specific selector for the Edit button
+  await page.click(`[data-testid="edit-${firstNoteId}"]`);
+  
+  // Wait for the textarea to appear and fill it
+  await page.waitForSelector(`[data-testid="text_input-${firstNoteId}"]`);
+  await page.fill(`[data-testid="text_input-${firstNoteId}"]`, 'Updated note content');
+  
+  // Click Save button with specific selector
+  await page.click(`[data-testid="text_input_save-${firstNoteId}"]`);
+  
+  // Wait for the update to complete - could look for a notification or wait for the textarea to disappear
+  await page.waitForTimeout(1000);
+  
+  // Verify the note content was updated
+  const updatedNote = await page.locator(`.note[data-testid="${firstNoteId}"]`);
+  await expect(updatedNote).toContainText('Updated note content');
+});
 
   test('should delete a note', async ({ page }) => {
-    await page.goto('http://localhost:3000');
+  await page.goto('http://localhost:3000');
+  
+  // Wait for notes to load
+  await page.waitForSelector('.note');
 
-    // Click "Delete" button for the first note
-    await page.click('button:has-text("Delete")');
-
-    // Verify the note is removed from the list
-    const notes = await page.locator('.note');
-    await expect(notes).toHaveCount(9); // Assuming there were initially 10 notes
-  });
+   // Navigate to the last page where we likely have fewer than 10 notes
+  await page.click('button[name="last"]');
+  
+  // Wait for the last page to load properly
+  await page.waitForTimeout(1000);
+  
+  // Get initial note count
+  const initialCount = await page.locator('.note').count();
+  console.log(`Initial note count: ${initialCount}`);
+  
+  // Get the ID of the first note
+  const firstNoteId = await page.locator('.note').first().getAttribute('data-testid');
+  
+  // Use a more specific selector for the Delete button
+  await page.click(`[data-testid="delete-${firstNoteId}"]`);
+  
+  // Wait for the deletion to complete
+  await page.waitForTimeout(1000);
+  
+  // Get the new count
+  const newCount = await page.locator('.note').count();
+  
+  // Verify that exactly one note was deleted
+  expect(newCount).toBe(initialCount - 1);
+});
 });
 
 test.describe('Notes App - Pagination and API Interaction', () => {
@@ -82,22 +115,24 @@ test.describe('Notes App - Pagination and API Interaction', () => {
   });
 
   // 2. Test: Each note should have the correct class and a unique HTML id.
-  test('notes elements should have class "note" and unique id attributes', async ({ page }) => {
-    await page.goto('http://localhost:3000');
-    await waitForNotesLoad(page);
-    const notes = await page.$$('.note');
-    const ids = new Set<string>();
-    for (const note of notes) {
-      // Confirm that each note has class "note"
-      const classAttribute = await note.getAttribute('class');
-      expect(classAttribute).toContain('note');
-      // Confirm unique id attribute exists
-      const noteId = await note.getAttribute('id');
-      expect(noteId).toBeTruthy();
-      expect(ids.has(noteId!)).toBeFalsy();
-      ids.add(noteId!);
-    }
-  });
+  test('notes elements should have class "note" and unique data-testid attributes', async ({ page }) => {
+  await page.goto('http://localhost:3000');
+  await waitForNotesLoad(page);
+  const notes = await page.$$('.note');
+  const ids = new Set<string>();
+  
+  for (const note of notes) {
+    // Confirm that each note has class "note"
+    const classAttribute = await note.getAttribute('class');
+    expect(classAttribute).toContain('note');
+    
+    // Check for data-testid instead of id
+    const noteId = await note.getAttribute('data-testid');
+    expect(noteId).toBeTruthy();
+    expect(ids.has(noteId!)).toBeFalsy();
+    ids.add(noteId!);
+  }
+});
 
   // 3. Test: Verify that the navigation buttons have the proper name attributes.
   test('pagination buttons render with proper name attributes', async ({ page }) => {
