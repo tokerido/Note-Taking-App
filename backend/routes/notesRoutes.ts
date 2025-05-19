@@ -17,8 +17,8 @@ router.get('/notes/:id', getNoteById);
 router.post('/notes', createNote);
 router.put('/notes/:id', updateNoteById);
 router.delete('/notes/:id', deleteNoteById);
-router.delete('/notes/index/:index', deleteNoteByIndex);
-router.put('/notes/index/:index', updateNoteByIndex);
-router.get('/notes/index/:index', getNoteByIndex);
+router.put('/notes/by-index/:i', updateNoteByIndex);
+router.get('/notes/by-index/:i', getNoteByIndex);
+router.delete('/notes/by-index/:i', deleteNoteByIndex);
 
 export default router;

@@ -13,7 +13,6 @@ export const getNotes = async (page: number, perPage: number) => {
       .skip((page - 1) * perPage)
       .limit(perPage);
     const count = await Note.countDocuments();
-    console.log('count:', count); // Added console.log
     return { notes, count };
   };
 

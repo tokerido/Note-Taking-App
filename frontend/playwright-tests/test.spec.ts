@@ -10,6 +10,10 @@ test.describe('@crud CRUD Operations', () => {
   test('should create a new note', async ({ page }) => {
   await page.goto('http://localhost:3000');
   
+  await page.click(`[name="add_new_note"]`);
+  // Wait for the network request to complete
+  await page.waitForTimeout(1000);
+  
   // Fill in the form fields
   await page.fill('input[placeholder="Write a new note title..."]', 'New Note Title Frontend');
   await page.fill('input[placeholder="Write a new note author name..."]', 'John Doe');
@@ -17,10 +21,10 @@ test.describe('@crud CRUD Operations', () => {
   await page.fill('textarea[placeholder="Write a new note content..."]', 'This is a new note.');
   
   // Wait for the button to be enabled after form validation
-  await page.waitForSelector('button:has-text("Add Note"):not([disabled])');
+  await page.waitForSelector('button:has-text("Save"):not([disabled])');
   
   // Click the now-enabled button
-  await page.click('button:has-text("Add Note")');
+  await page.click('button:has-text("Save")');
   
   // Wait for the network request to complete
   await page.waitForTimeout(1000);
@@ -85,7 +89,6 @@ test.describe('@crud CRUD Operations', () => {
   
   // Get initial note count
   const initialCount = await page.locator('.note').count();
-  console.log(`Initial note count: ${initialCount}`);
   
   // Get the ID of the first note
   const firstNoteId = await page.locator('.note').first().getAttribute('data-testid');
@@ -233,13 +236,6 @@ test.describe('Notes App - Pagination and API Interaction', () => {
     const notes = await page.$$('.note');
 
     expect(notes.length).toBeLessThanOrEqual(10);
-
-    // And optionally:
-    if (notes.length === 10) {
-      console.warn('Note: Total notes might be divisible by 10, so the last page is full.');
-    } else {
-      console.log(`✅ Last page has ${notes.length} notes`);
-    }
   });
 
 // 10. Test: Simulate an API error to check error handling.

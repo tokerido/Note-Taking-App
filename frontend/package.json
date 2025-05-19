@@ -8,8 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "playwright test",
-    "test_crud": "playwright test --grep @crud",
+    "test": "playwright test --grep @crud",
+    "test_all": "playwright test",
     "seed": "node data\\seed.js",
     "stop": "kill-port 3000"
   },

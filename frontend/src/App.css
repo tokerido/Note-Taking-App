@@ -94,15 +94,26 @@
 .add-note-form button {
   align-self: flex-end;
   padding: 10px 20px;
-  background-color: #4caf50;
   color: white;
   border: none;
   border-radius: 5px;
   cursor: pointer;
 }
 
+.add-note-form button[name="text_input_save_new_note"] {
+  background-color: #4caf50;
+}
+
+.add-note-form button[name="text_input_cancel_new_note"] {
+  background-color: #9e9e9e;
+}
+
 .add-note-form button:disabled {
   background-color: #ccc;
   cursor: not-allowed;
+}
+
+.add-note-button {
+  background-color: #4caf50;
 }
 

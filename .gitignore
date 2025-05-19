@@ -24,7 +24,9 @@ dist-ssr
 *.sw?
 
 log.txt
+testConnection.ts
 frontend/test-results/*
+frontend/playwright-report/*
 presubmission.sh
 eslint.config.js
 src/vite-env.d.ts

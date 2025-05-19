@@ -50,15 +50,14 @@ const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) =
   };
 
   const isSaveButtonDisabled = () => {
-  // Check if title and content are filled
   if (!editedTitle.trim() || !editedContent.trim()) {
     return true; // Disable button if title or content is empty
   }
 
   // Check if author is valid (both name and email are provided, or neither is provided)
   const isAuthorValid =
-    (!editedAuthorName.trim() && !editedAuthorEmail.trim()) || // Both are empty
-    (editedAuthorName.trim() && editedAuthorEmail.trim());    // Both are filled
+    (!editedAuthorName.trim() && !editedAuthorEmail.trim()) ||
+    (editedAuthorName.trim() && editedAuthorEmail.trim());
 
   return !isAuthorValid; // Disable button if author is invalid
 };
