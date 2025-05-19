@@ -1,0 +1,139 @@
+import React, { createContext, useContext, useReducer, ReactNode } from 'react';
+import { Note } from '../types';
+
+// Define the state shape
+interface NotesState {
+  notes: Note[];
+  currentPage: number;
+  totalNotes: number;
+  notification: string | null;
+  newNoteTitle: string;
+  newNoteAuthorName: string;
+  newNoteAuthorEmail: string;
+  newNoteContent: string;
+}
+
+// Initial state
+const initialState: NotesState = {
+  notes: [],
+  currentPage: 1,
+  totalNotes: 0,
+  notification: null,
+  newNoteTitle: '',
+  newNoteAuthorName: '',
+  newNoteAuthorEmail: '',
+  newNoteContent: ''
+};
+
+// Define action types
+type Action = 
+  | { type: 'SET_NOTES'; payload: { notes: Note[]; totalNotes: number } }
+  | { type: 'SET_PAGE'; payload: number }
+  | { type: 'SET_NOTIFICATION'; payload: string | null }
+  | { type: 'SET_NEW_NOTE_TITLE'; payload: string }
+  | { type: 'SET_NEW_NOTE_AUTHOR_NAME'; payload: string }
+  | { type: 'SET_NEW_NOTE_AUTHOR_EMAIL'; payload: string }
+  | { type: 'SET_NEW_NOTE_CONTENT'; payload: string }
+  | { type: 'CLEAR_NEW_NOTE_FORM' }
+  | { type: 'ADD_NOTE'; payload: Note }
+  | { type: 'UPDATE_NOTE'; payload: Note }
+  | { type: 'DELETE_NOTE'; payload: string };
+
+// Reducer function
+const notesReducer = (state: NotesState, action: Action): NotesState => {
+  switch (action.type) {
+    case 'SET_NOTES':
+      return {
+        ...state,
+        notes: action.payload.notes,
+        totalNotes: action.payload.totalNotes
+      };
+    case 'SET_PAGE':
+      return {
+        ...state,
+        currentPage: action.payload
+      };
+    case 'SET_NOTIFICATION':
+      return {
+        ...state,
+        notification: action.payload
+      };
+    case 'SET_NEW_NOTE_TITLE':
+      return {
+        ...state,
+        newNoteTitle: action.payload
+      };
+    case 'SET_NEW_NOTE_AUTHOR_NAME':
+      return {
+        ...state,
+        newNoteAuthorName: action.payload
+      };
+    case 'SET_NEW_NOTE_AUTHOR_EMAIL':
+      return {
+        ...state,
+        newNoteAuthorEmail: action.payload
+      };
+    case 'SET_NEW_NOTE_CONTENT':
+      return {
+        ...state,
+        newNoteContent: action.payload
+      };
+    case 'CLEAR_NEW_NOTE_FORM':
+      return {
+        ...state,
+        newNoteTitle: '',
+        newNoteAuthorName: '',
+        newNoteAuthorEmail: '',
+        newNoteContent: ''
+      };
+    case 'ADD_NOTE':
+      return {
+        ...state,
+        notes: [action.payload, ...state.notes.slice(0, 9)], // Add to start, maintain 10 max
+        totalNotes: state.totalNotes + 1
+      };
+    case 'UPDATE_NOTE':
+      return {
+        ...state,
+        notes: state.notes.map(note => 
+          note._id === action.payload._id ? action.payload : note
+        )
+      };
+    case 'DELETE_NOTE':
+      return {
+        ...state,
+        notes: state.notes.filter(note => note._id !== action.payload),
+        totalNotes: state.totalNotes - 1
+      };
+    default:
+      return state;
+  }
+};
+
+// Create context
+interface NotesContextProps {
+  state: NotesState;
+  dispatch: React.Dispatch<Action>;
+}
+
+const NotesContext = createContext<NotesContextProps | undefined>(undefined);
+
+// Context provider component
+export const NotesProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [state, dispatch] = useReducer(notesReducer, initialState);
+
+  return (
+    <NotesContext.Provider value={{ state, dispatch }}>
+      {children}
+    </NotesContext.Provider>
+  );
+};
+
+// Custom hook to use the notes context
+export const useNotes = () => {
+  const context = useContext(NotesContext);
+  if (context === undefined) {
+    throw new Error('useNotes must be used within a NotesProvider');
+  }
+  return context;
+};
