@@ -9,6 +9,7 @@ export interface NoteInput {
   title: string;
   author: Author | null;
   content: string;
+  user: mongoose.Schema.Types.ObjectId;
 }
 
 export interface NoteDocument extends NoteInput, Document {
@@ -27,7 +28,12 @@ const NoteSchema: Schema = new Schema(
       required: false,
       default: null
     },
-    content: { type: String, required: true }
+    content: { type: String, required: true },
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: false
+    }
   }
 );
 

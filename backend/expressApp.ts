@@ -1,8 +1,9 @@
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import logger from './middlewares/logger.js';
+import authenticator from './middlewares/authenticator.js';
 import notesRoutes from './routes/notesRoutes.js';
-import { error } from 'console';
+import usersRoutes from './routes/usersRoutes.js';
 
 const app = express();
 
@@ -11,7 +12,9 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(logger);
+// app.use(authenticator);
 app.use('/api', notesRoutes);
+app.use('/api', usersRoutes);
 app.get('/health', (req, res) => res.send('OK'));
 
 // Add global error handler

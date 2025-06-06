@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Note, NotesListProps } from '../types';
+import { useNotes } from '../contexts/NotesContext';
 
 const NotesList: React.FC<NotesListProps> = ({ notes, onEditNote, onDeleteNote }) => {
   return (
@@ -21,11 +22,14 @@ interface NoteItemProps {
 }
 
 const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) => {
+  const { state } = useNotes();
   const [isEditing, setIsEditing] = useState(false);
   const [editedTitle, setEditedTitle] = useState(note.title);
   const [editedAuthorName, setEditedAuthorName] = note.author ? useState(note.author.name) : useState('');
   const [editedAuthorEmail, setEditedAuthorEmail] = note.author ? useState(note.author.email) : useState('');
   const [editedContent, setEditedContent] = useState(note.content);
+
+  const canEdit = state.user?.token && state.user?.email === note.author?.email;
 
   const handleSave = () => {
     const updatedNote: Note = {
@@ -35,6 +39,7 @@ const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) =
         { name: editedAuthorName, email: editedAuthorEmail } :
         null, // Set author to null if name or email is missing
       content: editedContent,
+      
     };
 
     onEditNote(note._id, updatedNote);
@@ -123,12 +128,16 @@ const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) =
               'No author'}
           </small>
           <p>{note.content}</p>
-          <button data-testid={`delete-${note._id}`} onClick={() => onDeleteNote(note._id)}>
-            Delete
-          </button>
-          <button data-testid={`edit-${note._id}`} onClick={() => setIsEditing(true)}>
-            Edit
-          </button>
+          {canEdit &&(
+            <div className="note-actions">
+              <button data-testid={`edit-${note._id}`} onClick={() => setIsEditing(true)}>
+                Edit
+              </button>
+              <button data-testid={`delete-${note._id}`} onClick={() => onDeleteNote(note._id)}>
+                Delete
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>

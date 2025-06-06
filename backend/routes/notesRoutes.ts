@@ -10,15 +10,15 @@ import {
   getNoteByIndex
 } from '../controllers/notesController.js';
 
-const router = express.Router();
+const notesRouter = express.Router();
 
-router.get('/notes', getNotes);
-router.get('/notes/:id', getNoteById);
-router.post('/notes', createNote);
-router.put('/notes/:id', updateNoteById);
-router.delete('/notes/:id', deleteNoteById);
-router.put('/notes/by-index/:i', updateNoteByIndex);
-router.get('/notes/by-index/:i', getNoteByIndex);
-router.delete('/notes/by-index/:i', deleteNoteByIndex);
+notesRouter.get('/notes', getNotes);
+notesRouter.get('/notes/:id', getNoteById);
+notesRouter.post('/notes', createNote);
+notesRouter.put('/notes/:id', updateNoteById);
+notesRouter.delete('/notes/:id', deleteNoteById);
+notesRouter.put('/notes/by-index/:i', updateNoteByIndex);
+notesRouter.get('/notes/by-index/:i', getNoteByIndex);
+notesRouter.delete('/notes/by-index/:i', deleteNoteByIndex);
 
-export default router;
+export default notesRouter;

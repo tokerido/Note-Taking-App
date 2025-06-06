@@ -1,69 +1,54 @@
-# Introduction
-We will continue from hw1, the previous website. You will write a backend express server and use a mongo database instead of the JSON server.
+## Introduction
+
+## Goals
+This task's goals are:
+- Adding users to our website. Only logged-in users can create new notes, but guests can view them without adding/editing/deleting notes. For simplicity, the name of the user, their email, the username, and the password, cannot be changed after user creation.
+- Minimize user waiting time. 
+
 
 ## Submission
 - Coding: 70%, Questions: 30%.
 - Your submitted git repo should be *private*, please add 'barashd@post.bgu.ac.il', 'Gurevichronen@gmail.com', 'daninost', and 'Gal-Fadlon' to the list of collaborators.
 - Do not use external libraries that provide the pagination component. If in doubt, contact the course staff.
-- Deadline: 18.5.25, end of day.
-- Additionally, solve the [theoretical questions](https://forms.gle/TBD).
+- Deadline: 15.6.25, end of day.
+- Additionally, solve the [theoretical questions](https://forms.gle/eU1WcupUibjyMzWu9).
 - Use TypeScript, and follow the linter's warnings (see eslint below). The linter can be faulty; use it to get early signs of bugs, the automatic tests will not take away points for linter warnings.
-- The ex2 forum is open for questions in Moodle. It's highly recommended to use it for design, technical issues, and any general subject.
+- The ex3 forum is open for questions in Moodle. It's highly recommended to use it for design, technical issues, and any general subject.
 
 - Git repository content:
   - Aim for a minimal repository size that can be cloned and installed: most of the files in github should be code and package dependencies (add package.json, index.html).
   - Don't submit (add to git) .env (it's your secret file which includes passwords- add to gitignore), node_modules dir, package-lock.json, or note json files.
-  - the submission commit will be tagged as "submission_hw2" using the same github link as hw1. (See [git tagging](https://git-scm.com/book/en/v2/Git-Basics-Tagging))
-  - to test your submission, run the presubmission script (in github). A submission that does not pass the presubmission script, gets a 0 score automatically.
+  - the submission commit will be tagged as "submission_hw3".
+  - to test your submission, run the presubmission script (will be added later, in github ). A submission that does not pass the presubmission script, gets a 0 score automatically.
       For example: 
       ```bash
-      bash presubmission.sh git@github.com:bgu-frontend/hw1_2025.git ./.env
+      bash presubmission.sh git@github.com:bgu-frontend/hw3_2025.git <full_.env_path>/.env
       ``` 
       - Tip: You can use a local git directory as the target git repository.
       - Tip: You can make the presubmission script to run automatically during every git push.
-      - Tip: `-x` argument to bash shows the currently executed line.
+      - Tip: sending `-x` flag to bash shows the currently executed line.
+
 
 ## AI
-Tip for using an AI Assistant: You can ask questions and read the answers, but avoid copying them. Understand the details but write the code yourself.
+Recommendation about using an AI assistant: You can ask questions and read the answers but never copy them. Understand the details, but write the code yourself. If two people copy the same AI code, it will be considered plagiarism.
 
-Requirements for AI usage:
-- If you use an AI assistant (e.g., ChatGPT, Claude, etc.), you must share your conversation with the AI:
-    - Use the "share" option provided by the AI tool to generate a link to the conversation.
-    - If the tool does not have a "share" option, provide a PDF containing screenshots of the chat.
-- Submit the shared conversation link or PDF along with your homework.
-- You are expected to fully understand your own code, and be able to answer questions about it, frontally.
 ## Plagiarism
 - We use a plagiarism detector.
-- The person who copies and the person who was copied from are both responsible. Set your repository private, and don't share your code.
-- If the code was copied from an AI agent, we expect it to appear in the shared conversation above.
-- Exception: You can, and it's recommended, to share tests with other students, and share ideas and thoughts in the forum.
+-  The person who copies and the person who was copied from are both responsible. 
+-  Set your repository private, and don't share your code.
 
-## Tools and libraries
-- CORS: Enable requests between the frontend and backend by using cors in the backend: [CORS](https://fullstackopen.com/en/part3/deploying_app_to_internet#same-origin-policy-and-cors), note the expose headers parameter: it's needed to allow the browser to access your custom headers.
-- Read the local .env file using [dotenv](https://www.npmjs.com/package/dotenv)
-- The backend uses Mongoose to query the database. [mongoose](https://mongoosejs.com/docs/index.html)
-- You can use Mongoose's pagination API to bring 10 notes only from Atlas.[Queries with limit example](https://mongoosejs.com/docs/queries.html), [Skip](https://mongoosejs.com/docs/api/query.html#Query.prototype.skip()), if you want to use other libraries, please ask in the forum.
-- What is [express](https://expressjs.com)
-- Use [Postman](https://www.postman.com/downloads/) to send HTTP requests to the backend.
-- Use [Nodemon](https://www.npmjs.com/package/nodemon) to auto refresh the backend after saving its code.
-   
-# Project parts
-## Database
-### Mongo server
-- It's recommended to use the atlas mongodb to store the notes. Open a free account and initialize a new database in Atlas. For more details, follow the example from [Saving data to MongoDB- MongoDB](https://fullstackopen.com/en/part3/saving_data_to_mongo_db#mongo-db). 
-- You can also use a [local mongo database](https://www.mongodb.com/docs/manual/installation/). 
-- The University's firewall prevents connection with Atlas. You can use hotspot from your phone to work around it.
-- The mongodb URL is inside the a .env file. It also contains the password for access, so we don't share the .env file. We will test using our own .env.
-- .env will include `MONGODB_CONNECTION_URL`. For example:  
-```
-  MONGODB_CONNECTION_URL="mongodb+srv://<username>:<password>@cluster0.r1sudcq.mongodb.net/test?retryWrites=true&w=majority&appName=Cluster0"
-```
-  This URL will be used by Mongoose to connect to MongoDB.
+## Prerequisites
+### Recommended reading:
+-  User administration https://fullstackopen.com/en/part4/, and matching frontend support in part5.
+-  Bcrypt format: https://en.wikipedia.org/wiki/Bcrypt.
+-  JSON Web Token: https://jwt.io/introduction
+-  Routing: https://v5.reactrouter.com/web/guides/quick-start
+-  data-testid: https://playwright.dev/docs/locators#locate-by-test-id
 
-### Model description:
-- Unlike HW1, you can no longer assume that Mongodb will always contain at least one note. It can be empty.
-- Instead of `id` , we use mongo's `_id` field instead. 
-- Similarly to fullstackopen, the collection name is `notes,` and the schema will match the `note` structure:
+
+## Mongo
+-  Add the user details to the notes schema :
+
 ```json
 {
  title: string;
@@ -72,209 +57,107 @@ Requirements for AI usage:
  email: string;
  } | null;
  content: string;
+   user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  }
 };
+
 ```
-
-## Backend
-### Backend Requirements
-- The backend must use `dotenv` to load the mongodb connection variable (and maybe more) from `./backend/.env`.
-
-- **Routes**
-   - All routes must be defined in the router and handled by the appropriate controller functions.
-   - See HTTP Status Codes section below.
-   - The following RESTful endpoints should be implemented:
-
-     | Method | Endpoint                   | Description                          | Return Value                  | Possible Error Codes           |
-     |--------|----------------------------|--------------------------------------|-------------------------------|--------------------------------|
-     | GET    | `/notes`                   | Get notes of a selected page, by parsing _page,_per_page query params (details below).        | `200 OK` with array of notes | `500 Internal Server Error`    |
-     | GET    | `/notes/:id`               | Get note by MongoDB `_id`            | `200 OK` with note JSON       | `404 Not Found`, `500`         |
-     | POST   | `/notes`                   | Create a new note                    | `201 Created` with new note   | `400 Bad Request`, `500`       |
-     | PUT    | `/notes/:id`               | Update note by MongoDB `_id`         | `200 OK` with updated note    | `400`, `404`, `500`            |
-     | DELETE | `/notes/:id`               | Delete note by MongoDB `_id`         | `204 No Content`              | `404`, `500`                   |
-     | GET    | `/notes/by-index/:i`       | Get the _i'th_ note by index         | `200 OK` with note JSON       | `404`, `500`                   |
-     | PUT    | `/notes/by-index/:i`       | Update the _i'th_ note               | `200 OK` with updated note    | `400`, `404`, `500`            |
-     | DELETE | `/notes/by-index/:i`       | Delete the _i'th_ note               | `204 No Content`              | `404`, `500`                   |
-
-- **Middleware Logging**
-   - Implement a middleware that logs every incoming HTTP request to `log.txt`.
-   - Each log entry must include:
-     - Timestamp
-     - HTTP method
-     - Target route
-     - Request body (if applicable)
-
-- **Note Order**
-   - Notes returned from `/notes` must be sorted by MongoDB `_id` (newest first).
-```js
-db.collection.find().sort({ _id: -1 })  // Newest first
-```
-- **Backend response for GET /notes**
-  - The backend should have the same format as the json-server. The frontend should be able to work with both of them without code changes.
-    - the total amount of notes are in the reponse header `X-Total-Count`
-    - and the return format is identical to json-server's format.
-
-
-- **Data transfer limit**
-    - We always get no more than 10 notes in a single mongodb request. Which 10 is decided by parsing URL query parameters sent by the frontend. Look for `req.query` in [express docs](https://expressjs.com/en/api.html#req).
-
-- **Backend - Jest:** 4 tests, one for each action in CRUD, write them in `crud.test.ts`. Your test should pass after running `npm run test` from the backend directory. Notice that the test runs the backend server by default.
-- **Package.json should support**
+-  Add a user collection with the following schema:
 ```json
-  "scripts": {
-    "start": "node server.js",
-    "dev": "NODE_ENV=dev nodemon server.js",
-    "test": "jest"
-  },
-```
-`NODE_ENV` allows to enable special routes for development only: for example, delete all notes. Then, you can use:
-```js
-if (process.env.NODE_ENV === 'dev'){
-  app.use('/test',testRouter)
+{
+  name: string,
+  email: string,
+  username: string,
+  passwordHash: string
 }
 ```
 
+## Per User Behaviour 
+- Each note's `Edit`/`Delete` buttons, are shown only for the author; the user is logged in, and their email is the same as the name of the note's author.
 
-### Backend structure
-
-Single Responsibility Principle:
-  Each module or file should have one clearly defined task, making the code easier to develop, and less likely to become a mess which will slow you down.
-
-An incoming frontend request will move through a the following, in this order: middleware, router, controller, service and model. It is strongly related to Model-View-Controller model (MVC).
-
-- **Middleware**: Functions that usually run before a request hits a route, often used for logging, authentication, or error handling.
-
-- **Router**:  Defines the application's HTTP endpoints and maps them to functions, called controllers.
-
-- **Controller**: Handles incoming requests, validates inputs, and delegates work to services.
-
-- **Service**:Contains the core "business" (that is not related to the code infrastructure) logic and communicates with the database through models.
-
-- **Model**:  Defines the data schema and provides methods to interact with the database, typically using Mongoose.
-
-### Minimal expected directory structure
-```
-.
-├── backend
-	├── config/                  # MongoDB connection setup
-	├── consts.ts                # Global constants
-    ├── package.json             
-	├── controllers/
-	│   └── ...                  # Handles HTTP logic, validates input
-	├── expressApp.ts            # Sets up Express with routes and middleware
-	├── log.txt                  # Output file for logs
-	├── middlewares/
-	│   └── ...                  # Logs incoming requests
-	├── models/
-	│   └── ...                  # Mongoose schema for Note
-	├── routes/
-	│   └── ...                  # Maps endpoints to controller functions
-	├── server.ts                # Uses expressApp and starts the Express server (listen())
-	├── services/
-	│   └── ...                  # Business logic (e.g., DB operations)
-	├── tests/
-	│   └── crud.test.ts         # Jest backend tests for CRUD
-	└── utils/                   # Utilities: file, string, HTTP requests handlers. 
-  ```
-expressApp and server are separated for flexibility and reusability.
-
-## Frontend
-### Frontend Description:
-- The frontend communicates with the backend with Axios HTTP requests.
-- The UI will support Create, Read, Update and Deletion (CRUD) of nodes. details below.
-- Like before, each page has ten notes. The new backend is now responsible for fetching them instead of json-server.
-- The frontend and backends should have a single source of truth: the front end should not diverge from the database after a write operation.
-
-### Minimal Expected directory structure
-```
-.
-├── frontend
-	│   ├── package.json
-	│   ├── playwright-tests
-	│   │   └── test.spec.ts 	 # playwright tests
-	│   ├── playwright.config.ts #playwright config
-	│   ├── src
-	│   │   ├── components       #just for components
-	│   │   ├── contexts         #context files
-```
-### Frontend code requirements
-- **Reducer and Context:** Use the reducer and context pattern from [Scaling Up with Reducer and Context](https://react.dev/learn/scaling-up-with-reducer-and-context).
-- **Playwright:** 4 tests, one for each action in CRUD, write them in `frontend/playwright-tests/test.spec.ts`. Your test should pass after running `npm run test` from the frontend directory. Notice that playwright does not run the server by default.
-
-#### Example playwright config
-```json
-import { defineConfig } from '@playwright/test';
-export default defineConfig({
-  testDir: './playwright-tests',
-  timeout: 3000,
-  use: {
-    headless: true,
-  },
-});
-```
-
-### Frontend unit testing requirements
-- We align with with the standard testing attribute, (data-testid[https://playwright.dev/docs/locators#locate-by-test-id].
-- Each note should have an `Edit`/`Delete` button. The delete is straightforward, and the edit will make the text inside the note editable. Specifically:
-    - Edit button: 
-        - data-testid attribute: **"edit-<note_id>"**.
-        - When clicked:
-            - an editable text input should be rendered, with the same input as the note. with name attribute **"text_input-<note_id>"**.
-            - a new button appears: a "save" button **"text_input_save-<note_id>"**.
-            - a new button appears: with "cancel" button **"text_input_cancel-<note_id>"**. 
-    - Delete button:
-        - name attribute **"delete-<note_id>"**. 
-        - when clicked, the frontend updates by refreshing the same page.
-        - we will not test the scenario in which a delete operation empties the current page (and then we might need to change a page).
-- Update notes: for consistency in playwright test code, please replace the note's `id` HTML attribute  with `data-testid`. 
-  #### Example expected HTML:
-    ```html
-    <div class="note" data-testid="68160458f7eef8a0cfc10902">
-        <h2>new note</h2>
-        <small>By Danny</small>
-        Test note 
-        <button data-testid="delete-68160458f7eef8a0cfc10902">Delete</button>
-        <button data-testid="edit-68160458f7eef8a0cfc10902">Edit</button>
-    </div>
-    ```
-  After clicking Edit:
-  ```html
-  <div class="note" data-testid="68160458f7eef8a0cfc10902">
-    <h2>new note</h2>
-    <small>By Danny</small>
-    Test note
-    <button data-testid="delete-68160458f7eef8a0cfc10902">Delete</button>
-    <textarea data-testid="text_input-68160458f7eef8a0cfc10902">Test note</textarea>
-    <button data-testid="text_input_save-68160458f7eef8a0cfc10902">Save</button>
-    <button data-testid="text_input_cancel-68160458f7eef8a0cfc10902">Cancel</button>
-  </div>
-  ```
+### Caching
+In react, implement the following caching mechanism:
+- We'll have 5 (=pagination size) pre-fetched pages.
+-  The pages we will store are the pages that are visible in the current page pagination bar (for example, if the current page is 5, and the shown pages are 3,4,5,6,7, then the cached pages are also 3,4,5,6,7).
+-  When the user is browsing to a new page:
+    - If the current page is in the cache, it will be loaded from it.
+    -  Also, asynchronically in the background, the frontend will get the minimal amount of pages needed. For example, when moving from page 5 to 6, only one page should be fetched, since the rest are already in the cache.
+        - It's ok to have 5 fetches of 10 notes each, instead of one fetch of 50 notes; it's ok to use the existing 10-notes fetching API.
+-  Examples:
+    -  Moving from page 1 to 2 should not fetch new data to the cache.
 
 
-- `Add new note` button: we will only test the body of the new note, (content field).
-    - button name attribute **"add_new_note"**.
-    - When clicked, React should render a text input:
-        - It should be editable
-        - with name attribute **"text_input_new_note"**
-        - similarly to edit: a "save" button appears, with name attribute **"text_input_save_new_note"**, and a "cancel" button, with name attribute **"text_input_cancel_new_note"**.
-      #### Example Expected HTML (after clicking)
-      ```html
-      <div>
-        <input type="text" value="" name="text_input_new_note">
-        <button name="text_input_save_new_note">Save</button>
-        <button name="text_input_cancel_new_note">Cancel</button>    
-      </div>
-      ```
-- `Notification area`, text status for the user:
-    - class name attribute: **"notification"**. For example: `<div class="notification">Notification area</div>`
-    - Its content should be one of four text options: 
-        - Initially: `Notification area`
-        - After a succesful add/delete/update: `Added a new note`, `Note deleted`, `Note updated`
+## Frontend requirements
+- **Routes description**
+  - The application will have the following routes: (see react dom router)
+    - `/` – Homepage: the same page we saw on the previous exercises, can be seen by all users, even if they did not log in.
+  The homepage (when user is not logged in) will show **navigation buttons** that redirect to the login and create user pages:
+        - **Login page button**:
+            - Text: `Go to Login`
+            - `data-testid`: **"go_to_login_button"**
+        - **Create User page button**:
+            - Text: `Create New User`
+            - `data-testid`: **"go_to_create_user_button"**
+    
+    - `/login` – Login page containing the login form.
+    - `/create-user` – Create User page containing the registration form.
+- **Components' description**
+    - **Logout button** (`/` homepage when logged in):
+        - `data-testid`: **"logout"**
+        - Behavior:
+            - Deletes the token from React state.
+            - The user is now logged out (see: `/` homepage when not logged in)
+            - _Comment: It should also be added to a blacklist on the server so it won't be used later. In this exercise, we won't use a blacklist._
 
-# Misc
+    - **Add Note Form** (`/` homepage when logged in): 
+        - this button will appear only when logged in. 
+        - Naturally, the created note will include the current user's details.
+        - Other than that, it's identical to the previous exercise.
+          
+    - **Create User form** (`/create-user` route):
+      - `data-testid` for form: **"create_user_form"**
+      - Fields:
+          - `Name`, `data-testid`: **"create_user_form_name"**
+          - `Email`, `data-testid`: **"create_user_form_email"**. The email doesn't need to be verified for uniqueness or correctness.
+          - `Username`, `data-testid`: **"create_user_form_username"**
+          - `Password`, `data-testid`: **"create_user_form_password"**
+      - Create User button: (submit)
+          - Text: `Create User`
+          - `data-testid`: **"create_user_form_create_user"**
+      - Behaviour: the user is saved in the database, and redirected back to the homepage (while still logged out).
+
+    - **Login form** (`/login` route):
+      - `data-testid` for form: **"login_form"**
+      - Fields:
+          - `Username`, `data-testid`: **"login_form_username"**
+          - `Password`, `data-testid`: **"login_form_password"**
+      - Submit button:
+          - Text: `Login`
+          - `data-testid`: **"login_form_login"**
+      - Behaviour: a succesful login redirects the user to the home page, and he/she are now logged in. A failed attempt will print an error of your choice to the user, while staying in the same page.
+          
+      - Token behavior:
+          - After login, the token is saved in React state.
+          - All authenticated API requests will send the token via an `'Authorization'` header.
+          - _Note: While the flowchart which we've seen in class explains that the token should be saved without exposing it to frontend JavaScript, Full Stack Open actual code stores it in the frontend state — this is for educational purposes, but not secure as HTTP-only cookies._
+   
+
+
+## Backend test requirements- hw3
+implement (see https://fullstackopen.com/en/part4/token_authentication):
+- Post a request to '/users', to create a new user with the required fields from Mongo.
+- Post a request to '/login', to login using a username and a password, return a signed token.
+
+## Implementation - backend error handling - hw3:
+Read and use the following error codes:
+- 401: Unauthorized: the user is unknown, and needs to authenticate to get a response or incorrect credentials.
+
 ## The tester will:
 - `git clone <your_submitted_github_repo>`
 - `cd <cloned_dir>`
-- `git checkout submission_hw2`
+- `git checkout submission_hw3`
 - `npm install` from the `frontend` dir (package.json should exist)
 - `npm run dev` from the `frontend` dir  (configured to default port 3000)
 - Copy a `.env` file into the `backend` dir.
@@ -282,133 +165,9 @@ export default defineConfig({
 - `node index.js` from the `backend` dir (configured to default port 3001)
 - Run tests: frontend (playwright) and backend (jest).
 
-## Example launch.json
-Might help to set up debug:
-```json
-{
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "name": "Debug backend",
-            "type": "node",
-            "request": "launch",
-            "runtimeExecutable": "npm",
-            "runtimeArgs": ["run", "test"],
-            "cwd": "${workspaceFolder}/backend",
-            "console": "integratedTerminal",
-            "internalConsoleOptions": "neverOpen"
-          }
-    ]
-}
-```
-
-## Recommendation: health check for backend
-see if the backend is running:
-```js
-app.get('/health', (req, res) => res.send('OK'));
-```
-
-
-## Recommendation: single error handling in a middleware and express-async-errors:
-Place this after all routes and middlewares in your main server file:
-```ts
-import { Request, Response, NextFunction } from 'express';
-
-app.use((err: any, req: Request, res: Response, next: NextFunction) => {
-  const status = err.status || 500;
-  res.status(status).json({ error: err.message || 'Internal Server Error' });
-});
-```
-
-Now you can write async routes without try/catch, and errors will still be caught:
-```ts
-import 'express-async-errors';
-
-app.get('/notes/:id', async (req: Request, res: Response) => {
-  const note = await Note.findById(req.params.id);
-  if (!note) {
-    throw new Error('Note not found'); // This will still be caught
-  }
-  res.json(note);
-});
-
-
-```
-
-Afterwards, this code
-```ts
-export const getAllNotes = async (req: Request, res: Response) => {
-  try {
-    const { notes, count } = await noteService.getAllNotes(req.query);
-    res.set('X-Total-Count', count);
-    res.status(200).json(notes);
-  } catch (error) {
-    res.status(500).json({ message: 'Error fetching notes', error });
-  }
-};
-
-```
-turns to this shorter, cleaner code:
-```ts
-export const getAllNotes = async (req: Request, res: Response) => {
-  const { notes, count } = await noteService.getAllNotes(req.query);
-  res.set('X-Total-Count', count);
-  res.status(200).json(notes);
-};
-```
-
-## Separation of concerns:
-You can develop the backend in parallel and separately from the frontend, by using Postman to send calls to your server before the frontend is ready.
-Similarly, you can develop the frontend before the backend is ready with json-server.   
-
-## HTTP Status Codes
-Your backend should respond with appropriate HTTP status codes according to the type and outcome of each request. Refer to [MDN's HTTP Status Code Reference](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status) for more details.
-
-### Common Error Codes
-- **400 Bad Request** – The client sent an invalid request (e.g., missing required fields in the body).
-- **404 Not Found** – The requested resource (e.g., a note by ID or an unknown route) does not exist.
-- **500 Internal Server Error** – Should not happen. It's when A server-side error occurred (e.g., database failure).
-
-### Success Codes
-- **200 OK** – The request succeeded (e.g., retrieving a note, updating a note).
-- **201 Created** – A new resource was successfully created (e.g., a new note).
-- **204 No Content** – The resource was successfully deleted; no content is returned in the response.
-
-## Recommended reading
-- Most of the material can be found in [Full Stack Open- part 3](https://fullstackopen.com/en/part3).	
-- MVC (Model-View-Controller) (https://developer.mozilla.org/en-US/docs/Glossary/MVC)
-- Git:
-  - Timeline View: https://code.visualstudio.com/docs/getstarted/userinterface#_timeline-view
-  - Viewing Diffs: https://code.visualstudio.com/docs/sourcecontrol/overview#_viewing-diffs
-- React dev tools : https://react.dev/learn/react-developer-tools
-- website design for fun: [tailwind play](https://play.tailwindcss.com) + [design samples with code](https://www.hyperui.dev/components/application)
-- SRP [The Single Responsibility Principle](https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html) – A key concept for designing clean, testable components.
-
-## Common attribute Usage
-- Since `class` is a reserved word in JS, so react uses `className` when it needs the `class` HTML attribute.
-- `data-testid` is used by [playwright's getByTestId](https://playwright.dev/docs/locators#locate-by-test-id) for identifying test elements.
-- `name` attribute is used for naming elements, especially in form submits. 
-- `class` attribute is mainly used for css styling.
-  - [Mozilla Web Docs- Attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes)
-
-## Test-Driven Development (TDD)
-Test-Driven Development (TDD) is a software development approach where tests are written before writing the actual implementation code. This exercise is a good opportunity to try this method.
-- [A recent talk by the Creator of TDD](https://youtu.be/C5IH0ABmyc0?t=1306) – A session explaining the principles and motivation behind TDD: you can skip straight to the practical part.
-
-## .gitignore partial example
-```bash
-
-# dependencies
-**/node_modules
-
-# local env files
-.vscode/
-
-backend/log.txt
-backend/.env
-backend/package-lock.json
-frontend/package-lock.json
-```
-
 ## Good luck!
 
+### Suggestions:
+- Often, errors are lost between try/catch blocks, frontend/backend communication, and async functions which do not print to the console.
+- use a backend errorHandler middleware, as in["Limiting creating new notes to logged-in users
+](https://fullstackopen.com/en/part4/token_authentication#limiting-creating-new-notes-to-logged-in-users).

@@ -1,4 +1,4 @@
-import Note, { NoteInput, NoteDocument } from "../models/Note.js";
+import Note, { NoteInput, NoteDocument } from "../models/note.js";
 
 // Create a new note
 export const createNote = async (noteData: NoteInput) => {

@@ -1,4 +1,4 @@
-import { NoteInput } from "../../backend/models/Note.ts";
+import { NoteInput } from "../../backend/models/note.ts";
 
 export interface Note extends NoteInput {
   _id: string; // This corresponds to the MongoDB ObjectId

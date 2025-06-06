@@ -11,6 +11,13 @@ interface NotesState {
   newNoteAuthorName: string;
   newNoteAuthorEmail: string;
   newNoteContent: string;
+   user: {
+    token: string | null;
+    email: string | null;
+  },
+  cachedPages: {
+    [key: number]: Note[];
+  };
 }
 
 // Initial state
@@ -22,7 +29,12 @@ const initialState: NotesState = {
   newNoteTitle: '',
   newNoteAuthorName: '',
   newNoteAuthorEmail: '',
-  newNoteContent: ''
+  newNoteContent: '',
+  user: {
+    token: null,
+    email: null
+  },
+   cachedPages: {}
 };
 
 // Define action types
@@ -37,7 +49,10 @@ type Action =
   | { type: 'CLEAR_NEW_NOTE_FORM' }
   | { type: 'ADD_NOTE'; payload: Note }
   | { type: 'UPDATE_NOTE'; payload: Note }
-  | { type: 'DELETE_NOTE'; payload: string };
+  | { type: 'DELETE_NOTE'; payload: string }
+  | { type: 'SET_USER'; payload: { token: string; email: string; } }
+  | { type: 'LOGOUT' }
+  | { type: 'CACHE_PAGE'; payload: { page: number; notes: Note[] } };;
 
 // Reducer function
 const notesReducer = (state: NotesState, action: Action): NotesState => {
@@ -104,6 +119,28 @@ const notesReducer = (state: NotesState, action: Action): NotesState => {
         ...state,
         notes: state.notes.filter(note => note._id !== action.payload),
         totalNotes: state.totalNotes - 1
+      };
+    case 'SET_USER':
+      return {
+        ...state,
+        user: action.payload
+      };
+    case 'LOGOUT':
+      return {
+        ...state,
+        user: {
+          token: null,
+          email: null
+        }
+      };
+
+    case 'CACHE_PAGE':
+      return {
+        ...state,
+        cachedPages: {
+          ...state.cachedPages,
+          [action.payload.page]: action.payload.notes
+        }
       };
     default:
       return state;

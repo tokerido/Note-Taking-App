@@ -1,8 +1,5 @@
 import { Request, Response , NextFunction} from 'express';
 import * as notesService from '../services/notesService.js';
-import { CustomError } from '../utils/errorHandler.js';
-import { count } from 'console';
-import Note from "../models/Note";
 
 const isValidNote = (req: Request) => {
     const { title, content, author } = req.body;
@@ -17,7 +14,7 @@ const isValidNote = (req: Request) => {
 
 export const createNote = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { title, content, author } = req.body;
+        const { title, content, author , user} = req.body;
 
         // Validate input
         if (!title || !content) {
@@ -30,7 +27,7 @@ export const createNote = async (req: Request, res: Response, next: NextFunction
         }
 
         // Create the note
-        const newNote = await notesService.createNote({ title, content, author });
+        const newNote = await notesService.createNote({ title, content, author, user});
         res.status(201).json(newNote);
     } catch (error) {
         next(error);
