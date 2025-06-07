@@ -5,13 +5,17 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
     try {
         const { username, password } = req.body;
 
-        const token = usersService.loginUser(username, password);
-        if (!token) {
+        const userInfo = await usersService.loginUser(username, password);
+        if (!userInfo) {
             return res.status(401).json({ error: 'Invalid username or password' });
         }
 
-        const name = await usersService.getNameByUsername(username);
-        res.status(200).send({ token, username: username, name: name })
+        res.status(200).json({ 
+            token: userInfo.token,
+            username: username,
+            name: userInfo.name,
+            email: userInfo.email
+        });
     } catch (error) {
         next(error);
     }    

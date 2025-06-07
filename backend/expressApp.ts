@@ -14,7 +14,7 @@ app.use(express.json());
 app.use(logger);
 // app.use(authenticator);
 app.use('/api', notesRoutes);
-app.use('/api', usersRoutes);
+app.use('/api/users', usersRoutes);
 app.get('/health', (req, res) => res.send('OK'));
 
 // Add global error handler

@@ -12,7 +12,7 @@ import CreateUserForm from './components/CreateUserForm';
 // TODO: Update API_URL constant - when backend over:
 
 
-const API_URL = process.env.REACT_APP_NOTES_URL || 'http://localhost:3001/notes';
+const API_URL = process.env.REACT_APP_NOTES_URL || 'http://localhost:3001/api';
 const POSTS_PER_PAGE = 10;
 
 // Add this before MainContent component:
@@ -41,7 +41,7 @@ const MainContent: React.FC = () => {
     notification,
     newNoteTitle,
     newNoteAuthorName,
-    newNoteAuthorEmail,
+   // newNoteAuthorEmail,
     newNoteContent,
     user
   } = state;
@@ -50,93 +50,83 @@ const MainContent: React.FC = () => {
   const totalPages = Math.max(1, Math.ceil(totalNotes / 10));
 
   useEffect(() => {
-    const fetchNotes = async () => {
+  const fetchNotes = async () => {
+    try {
+      // Check cache first
       if (state.cachedPages[currentPage]) {
         dispatch({ 
           type: 'SET_NOTES', 
           payload: { 
             notes: state.cachedPages[currentPage],
-            totalNotes: totalNotes 
+            totalNotes 
           } 
         });
         return;
       }
-      try {
-        // Use:
-            const response = await axiosWithAuth.get('', {
-              params: {
-                _page: currentPage,
-                _per_page: POSTS_PER_PAGE,
-              }
-            });
-        // const response = await axios.get(API_URL, {
-        //   params: {
-        //     _page: currentPage,
-        //     _per_page: POSTS_PER_PAGE,
-        //   },
-        //   headers: user?.token ? {
-        //     'Authorization': `Bearer ${user.token}`
-        //   } : {}
-        // });
-        // Cache the response
+
+      // Fetch current page
+      const response = await axios.get(`${API_URL}/notes`, {
+        params: {
+          _page: currentPage,
+          _per_page: POSTS_PER_PAGE,
+        }
+      });
+
+      // Cache and set current page
+      dispatch({ 
+        type: 'CACHE_PAGE', 
+        payload: { 
+          page: currentPage,
+          notes: response.data 
+        } 
+      });
+
+      dispatch({ 
+        type: 'SET_NOTES', 
+        payload: { 
+          notes: response.data, 
+          totalNotes: parseInt(response.headers['x-total-count'] || '0')
+        } 
+      });
+
+      // Pre-fetch next page if available
+      if (currentPage < totalPages) {
+        const nextPageResponse = await axios.get(`${API_URL}/notes`, {
+          params: {
+            _page: currentPage + 1,
+            _per_page: POSTS_PER_PAGE,
+          }
+        });
+
         dispatch({ 
           type: 'CACHE_PAGE', 
           payload: { 
-            page: currentPage,
-            notes: response.data 
+            page: currentPage + 1,
+            notes: nextPageResponse.data 
           } 
         });
-
-        dispatch({ 
-          type: 'SET_NOTES', 
-          payload: { 
-            notes: response.data, 
-            totalNotes: parseInt(response.headers['x-total-count'] || '0')
-          } 
-        });
-        // Pre-fetch next page
-        if (currentPage < totalPages) {
-          const nextPageResponse = await axios.get(API_URL, {
-            params: {
-              _page: currentPage + 1,
-              _per_page: POSTS_PER_PAGE,
-            },
-            headers: user?.token ? {
-              'Authorization': `Bearer ${user.token}`
-            } : {}
-          });
-
-          dispatch({ 
-            type: 'CACHE_PAGE', 
-            payload: { 
-              page: currentPage + 1,
-              notes: nextPageResponse.data 
-            } 
-          });
-        }
-      } catch (error) {
-        console.error('Error fetching notes:', error);
-        dispatch({ type: 'SET_NOTIFICATION', payload: 'Failed to load notes' });
       }
-    };
+    } catch (error) {
+      console.error('Error fetching notes:', error);
+      dispatch({ type: 'SET_NOTIFICATION', payload: 'Failed to load notes' });
+    }
+  };
 
-    fetchNotes();
-  }, [currentPage, user?.token]);
+  fetchNotes();
+}, [currentPage, totalPages, state.cachedPages, dispatch]);
 
   const handlePageChange = (page: number) => {
     dispatch({ type: 'SET_PAGE', payload: page });
   };
 
-  const isAuthorValid = () => {
-    if (!newNoteAuthorName.trim() && !newNoteAuthorEmail.trim()) return true;
-    return !!newNoteAuthorName.trim() && !!newNoteAuthorEmail.trim();
-  };
+  // const isAuthorValid = () => {
+  //   if (!newNoteAuthorName.trim() && !newNoteAuthorEmail.trim()) return true;
+  //   return !!newNoteAuthorName.trim() && !!newNoteAuthorEmail.trim();
+  // };
 
   const isSaveButtonDisabled = () => {
-    if (!newNoteTitle.trim() || !newNoteContent.trim()) {
-      return true;
-    }
-    return !isAuthorValid();
+    // Only check title and content since author name is optional
+    return !newNoteTitle.trim() || !newNoteContent.trim();
   };
 
   const handleAddNote = async () => {
@@ -146,11 +136,13 @@ const MainContent: React.FC = () => {
         return;
       }
 
-      const author = (newNoteAuthorName.trim() && newNoteAuthorEmail.trim()) 
-        ? { name: newNoteAuthorName, email: newNoteAuthorEmail } 
-        : null;
+      // Always use the logged-in user's details as author
+    const author = {
+      name: newNoteAuthorName,
+      email: user?.email || ''
+    };
 
-      const response = await axios.post(API_URL, {
+      const response = await axios.post(`${API_URL}/notes`, {
         title: newNoteTitle,
         author,
         content: newNoteContent
@@ -191,7 +183,7 @@ const MainContent: React.FC = () => {
         return;
       }
 
-      const response = await axios.put(`${API_URL}/${id}`, updatedNote, {
+      const response = await axios.put(`${API_URL}/notes/${id}`, updatedNote, {
         headers: user?.token ? {
           'Authorization': `Bearer ${user.token}`
         } : {}
@@ -211,7 +203,7 @@ const MainContent: React.FC = () => {
 
   const handleDeleteNote = async (id: string) => {
     try {
-      await axios.delete(`${API_URL}/${id}`, {
+      await axios.delete(`${API_URL}/notes/${id}`, {
         headers: user?.token ? {
           'Authorization': `Bearer ${user.token}`
         } : {}
@@ -231,22 +223,25 @@ const MainContent: React.FC = () => {
 
 
 
-  return (
-    <div className="App">
-      <h1>Notes App</h1>
-      <div className="notification"><h2>{notification || 'Notification area'}</h2></div>
+   return (
+  <div className="App">
+    <h1>Notes App</h1>
+    <div className="notification">
+      <h2>{notification || 'Notification area'}</h2>
+    </div>
 
-      {!user?.token ? (
+    {!user?.token ? (
+      <div>
+        <button data-testid="go_to_login_button" onClick={() => navigate('/login')}>
+          Go to Login
+        </button>
+        <button data-testid="go_to_create_user_button" onClick={() => navigate('/create-user')}>
+          Create New User
+        </button>
+      </div>
+    ) : (
+      <>
         <div>
-          <button data-testid="go_to_login_button" onClick={() => navigate('/login')}>
-            Go to Login
-          </button>
-          <button data-testid="go_to_create_user_button" onClick={() => navigate('/create-user')}>
-            Create New User
-          </button>
-        </div>
-      ) : (
-        <>
           <button data-testid="logout" onClick={() => dispatch({ type: 'LOGOUT' })}>
             Logout
           </button>
@@ -255,7 +250,12 @@ const MainContent: React.FC = () => {
             <button 
               name="add_new_note"
               className='add-note-button'
-              onClick={() => setShowAddNoteForm(true)}
+              onClick={() => {
+                setShowAddNoteForm(true);
+                // Set author details when opening form
+                dispatch({ type: 'SET_NEW_NOTE_AUTHOR_NAME', payload: localStorage.getItem('userName') || '' });
+                dispatch({ type: 'SET_NEW_NOTE_AUTHOR_EMAIL', payload: user?.email || '' });
+              }}
             >
               Add New Note
             </button>
@@ -269,15 +269,15 @@ const MainContent: React.FC = () => {
               />
               <input
                 type="text"
-                placeholder="Write a new note author name..."
+                placeholder="Author name"
                 value={newNoteAuthorName}
                 onChange={(e) => dispatch({ type: 'SET_NEW_NOTE_AUTHOR_NAME', payload: e.target.value })}
               />
               <input
                 type="email"
-                placeholder="Write a new note author email..."
-                value={newNoteAuthorEmail}
-                onChange={(e) => dispatch({ type: 'SET_NEW_NOTE_AUTHOR_EMAIL', payload: e.target.value })}
+                placeholder="Author email"
+                value={user?.email || ''} // Use logged-in user's email
+                disabled={true} // Make read-only
               />
               <textarea
                 name="text_input_new_note"
@@ -302,26 +302,28 @@ const MainContent: React.FC = () => {
               </div>
             </div>
           )}
+        </div>
+      </>
+    )}
 
-          {notes.length === 0 ? (
-            <p>No notes available.</p>
-          ) : (
-            <NotesList
-              notes={notes}
-              onEditNote={handleEditNote}
-              onDeleteNote={handleDeleteNote}
-            />
-          )}
+    {/* Notes list should be outside the user conditional rendering */}
+    {notes.length === 0 ? (
+      <p>No notes available.</p>
+    ) : (
+      <NotesList
+        notes={notes}
+        onEditNote={handleEditNote}
+        onDeleteNote={handleDeleteNote}
+      />
+    )}
 
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={handlePageChange}
-          />
-        </>
-      )}
-    </div>
-  );
+    <Pagination
+      currentPage={currentPage}
+      totalPages={totalPages}
+      onPageChange={handlePageChange}
+    />
+  </div>
+);
 };
 
 const App: React.FC = () => {

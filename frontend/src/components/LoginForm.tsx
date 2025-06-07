@@ -11,24 +11,28 @@ const LoginForm: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-        //TODO
-      const response = await axios.post('http://localhost:3001/api/login', {
-      username,
-      password
-    });
+      const response = await axios.post('http://localhost:3001/api/users/login', {
+        username,
+        password
+      });
+      
       dispatch({ 
         type: 'SET_USER', 
         payload: { 
-        token: response.data.token,
-        email: response.data.email 
-      } 
+          token: response.data.token,
+          email: response.data.email 
+        } 
       });
       navigate('/');
     } catch (error) {
-      console.error('Login failed:', error);//TODO - Handle login error
+      // Show error message to user
+      console.error('Login failed:', error);
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        // Set error state or show notification
+        alert('Invalid username or password');
+      }
     }
-  };
-
+};
   return (
     <form data-testid="login_form" onSubmit={handleSubmit}>
       <input

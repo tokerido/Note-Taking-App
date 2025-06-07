@@ -26,20 +26,20 @@ const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) =
   const [isEditing, setIsEditing] = useState(false);
   const [editedTitle, setEditedTitle] = useState(note.title);
   const [editedAuthorName, setEditedAuthorName] = note.author ? useState(note.author.name) : useState('');
-  const [editedAuthorEmail, setEditedAuthorEmail] = note.author ? useState(note.author.email) : useState('');
+  // const [editedAuthorEmail, setEditedAuthorEmail] = note.author ? useState(note.author.email) : useState('');
   const [editedContent, setEditedContent] = useState(note.content);
 
-  const canEdit = state.user?.token && state.user?.email === note.author?.email;
+  const canEdit = state.user?.token && note.author?.email && state.user?.email === note.author.email;
 
-  const handleSave = () => {
+ const handleSave = () => {
     const updatedNote: Note = {
       ...note,
       title: editedTitle,
-      author: editedAuthorName && editedAuthorEmail ?
-        { name: editedAuthorName, email: editedAuthorEmail } :
-        null, // Set author to null if name or email is missing
+      author: {
+        name: editedAuthorName,
+        email: note.author?.email || '', // Keep original email
+      },
       content: editedContent,
-      
     };
 
     onEditNote(note._id, updatedNote);
@@ -47,24 +47,20 @@ const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) =
   };
 
   const handleCancel = () => {
-    setEditedTitle(note.title);
-    note.author ? setEditedAuthorName(note.author.name) : setEditedAuthorName('');
-    note.author ? setEditedAuthorEmail(note.author.email) : setEditedAuthorEmail('');
-    setEditedContent(note.content);
-    setIsEditing(false);
-  };
+  setEditedTitle(note.title);
+  note.author ? setEditedAuthorName(note.author.name) : setEditedAuthorName('');
+  setEditedContent(note.content);
+  setIsEditing(false);
+};
 
-  const isSaveButtonDisabled = () => {
+const isSaveButtonDisabled = () => {
+  // Only check title and content - they are required
   if (!editedTitle.trim() || !editedContent.trim()) {
-    return true; // Disable button if title or content is empty
+    return true;
   }
 
-  // Check if author is valid (both name and email are provided, or neither is provided)
-  const isAuthorValid =
-    (!editedAuthorName.trim() && !editedAuthorEmail.trim()) ||
-    (editedAuthorName.trim() && editedAuthorEmail.trim());
-
-  return !isAuthorValid; // Disable button if author is invalid
+  // Author name is optional, no need to validate email as it's not editable
+  return false;
 };
 
   return (
@@ -97,8 +93,8 @@ const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) =
               type="email"
               id={`author-email-${note._id}`}
               data-testid={`text_input_author_email-${note._id}`}
-              value={editedAuthorEmail}
-              onChange={(e) => setEditedAuthorEmail(e.target.value)}
+              value={note.author?.email || ''}
+              disabled={true} // Make email read-only
             />
           </div>
           <div className="form-group">

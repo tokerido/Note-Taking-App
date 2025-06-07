@@ -25,7 +25,6 @@ dist-ssr
 
 log.txt
 testConnection.ts
-backend/.env
 frontend/test-results/*
 frontend/playwright-report/*
 presubmission.sh

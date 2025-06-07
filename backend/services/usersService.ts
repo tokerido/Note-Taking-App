@@ -7,39 +7,44 @@ const saltRounds = 10;
 
 export const signupUser = async (input: UserInput) => {
     // Check if user already exists
-    if (await User.findOne({ username: input.username })) {
-        throw null; // User already exists
+    const existingUser = await User.findOne({ username: input.username });
+    if (existingUser) {
+        return null; // Changed from throwing null to returning null
     }
 
     // Hash the password
-    const passwordHash = await bcrypt.hash(input.password, saltRounds)
-    const newUser = new User ({
+    const passwordHash = await bcrypt.hash(input.password, saltRounds);
+    const newUser = new User({
         name: input.name,
         email: input.email,
         username: input.username,
         passwordHash
-    } as );
+    });
 
-    return await newUser.save()
+    return await newUser.save();
 }
 
 export const loginUser = async (username: string, password: string) => {
-    const user = await User.findOne({ username })
+    const user = await User.findOne({ username });
     const passwordCorrect = user === null
         ? false
-        : await bcrypt.compare(password, user.passwordHash)
+        : await bcrypt.compare(password, user.passwordHash);
 
     if (!(user && passwordCorrect)) {
-        return null; // Invalid username or password
+        return null;
     }
 
     const userForToken = {
         username: user.username,
         id: user._id,
-    }
+    };
 
     const token = jwt.sign(userForToken, process.env.SECRET as string);
-    return token;
+    return {
+        token,
+        email: user.email, // Add email to the return object
+        name: user.name
+    };
 }
 
 export const getNameByUsername = async (username: string)  => {
