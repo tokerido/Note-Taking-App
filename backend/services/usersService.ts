@@ -6,22 +6,48 @@ const saltRounds = 10;
 
 
 export const signupUser = async (input: UserInput) => {
-    // Check if user already exists
-    const existingUser = await User.findOne({ username: input.username });
-    if (existingUser) {
-        return null; // Changed from throwing null to returning null
+    try {
+        // Validate required fields
+        if (!input.name || !input.email || !input.username || !input.password) {
+            throw new Error('All fields are required');
+        }
+
+        // Validate email format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(input.email)) {
+            throw new Error('Invalid email format');
+        }
+
+        // Validate password strength (minimum 6 characters)
+        if (input.password.length < 6) {
+            throw new Error('Password must be at least 6 characters long');
+        }
+
+        // Check if user already exists by username
+        const existingUserByUsername = await User.findOne({ username: input.username });
+        if (existingUserByUsername) {
+            throw new Error('Username already exists');
+        }
+
+        // Check if user already exists by email
+        const existingUserByEmail = await User.findOne({ email: input.email });
+        if (existingUserByEmail) {
+            throw new Error('Email already exists');
+        }
+
+        // Hash the password
+        const passwordHash = await bcrypt.hash(input.password, saltRounds);
+        const newUser = new User({
+            name: input.name,
+            email: input.email,
+            username: input.username,
+            passwordHash
+        });
+
+        return await newUser.save();
+    } catch (error: any) {
+        throw error;
     }
-
-    // Hash the password
-    const passwordHash = await bcrypt.hash(input.password, saltRounds);
-    const newUser = new User({
-        name: input.name,
-        email: input.email,
-        username: input.username,
-        passwordHash
-    });
-
-    return await newUser.save();
 }
 
 export const loginUser = async (username: string, password: string) => {
