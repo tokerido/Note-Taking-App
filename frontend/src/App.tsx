@@ -9,9 +9,6 @@ import { Note } from './types';
 import LoginForm from './components/LoginForm';
 import CreateUserForm from './components/CreateUserForm';
 
-// TODO: Update API_URL constant - when backend over:
-
-
 const API_URL = process.env.REACT_APP_NOTES_URL || 'http://localhost:3001/api';
 const POSTS_PER_PAGE = 10;
 
@@ -119,14 +116,11 @@ const MainContent: React.FC = () => {
     dispatch({ type: 'SET_PAGE', payload: page });
   };
 
-  // const isAuthorValid = () => {
-  //   if (!newNoteAuthorName.trim() && !newNoteAuthorEmail.trim()) return true;
-  //   return !!newNoteAuthorName.trim() && !!newNoteAuthorEmail.trim();
-  // };
+
 
   const isSaveButtonDisabled = () => {
     // Only check title and content since author name is optional
-    return !newNoteTitle.trim() || !newNoteContent.trim();
+    return !newNoteTitle.trim() || !newNoteContent.trim() || !newNoteAuthorName.trim();
   };
 
   const handleAddNote = async () => {
@@ -221,6 +215,47 @@ const MainContent: React.FC = () => {
     }
   };
 
+const handleLogout = () => {
+  // Store only the current page as we need it for re-fetching
+  const currentPage = state.currentPage;
+  
+  // Clear user authentication state
+  dispatch({ type: 'LOGOUT' });
+  localStorage.removeItem('userName');
+
+  // Re-fetch the current page to maintain the same view
+  const fetchCurrentPage = async () => {
+    try {
+      const response = await axios.get(`${API_URL}/notes`, {
+        params: {
+          _page: currentPage,
+          _per_page: POSTS_PER_PAGE,
+        }
+      });
+
+      dispatch({ 
+        type: 'SET_NOTES', 
+        payload: { 
+          notes: response.data,
+          totalNotes: parseInt(response.headers['x-total-count'] || '0')
+        } 
+      });
+
+      // Cache the current page
+      dispatch({ 
+        type: 'CACHE_PAGE', 
+        payload: { 
+          page: currentPage,
+          notes: response.data 
+        } 
+      });
+    } catch (error) {
+      console.error('Error fetching notes after logout:', error);
+    }
+  };
+
+  fetchCurrentPage();
+};
 
 
    return (
@@ -233,7 +268,7 @@ const MainContent: React.FC = () => {
     {!user?.token ? (
       <div>
         <button data-testid="go_to_login_button" onClick={() => navigate('/login')}>
-          Go to Login
+          Go To Login
         </button>
         <button data-testid="go_to_create_user_button" onClick={() => navigate('/create-user')}>
           Create New User
@@ -242,7 +277,7 @@ const MainContent: React.FC = () => {
     ) : (
       <>
         <div>
-          <button data-testid="logout" onClick={() => dispatch({ type: 'LOGOUT' })}>
+          <button data-testid="logout" onClick={handleLogout}>
             Logout
           </button>
           
@@ -277,7 +312,7 @@ const MainContent: React.FC = () => {
                 type="email"
                 placeholder="Author email"
                 value={user?.email || ''} // Use logged-in user's email
-                disabled={true} // Make read-only
+                disabled={true}
               />
               <textarea
                 name="text_input_new_note"

@@ -26,7 +26,6 @@ const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) =
   const [isEditing, setIsEditing] = useState(false);
   const [editedTitle, setEditedTitle] = useState(note.title);
   const [editedAuthorName, setEditedAuthorName] = note.author ? useState(note.author.name) : useState('');
-  // const [editedAuthorEmail, setEditedAuthorEmail] = note.author ? useState(note.author.email) : useState('');
   const [editedContent, setEditedContent] = useState(note.content);
 
   const canEdit = state.user?.token && note.author?.email && state.user?.email === note.author.email;

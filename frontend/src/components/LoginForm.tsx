@@ -16,6 +16,7 @@ const LoginForm: React.FC = () => {
         password
       });
       
+      // Set user first
       dispatch({ 
         type: 'SET_USER', 
         payload: { 
@@ -23,12 +24,43 @@ const LoginForm: React.FC = () => {
           email: response.data.email 
         } 
       });
+
+      // Clear cache
+      dispatch({ type: 'CACHE_PAGE', payload: { page: 1, notes: [] } });
+      
+      // Set page and immediately fetch notes for page 1
+      const notesResponse = await axios.get(`${process.env.REACT_APP_NOTES_URL}/notes`, {
+        params: {
+          _page: 1,
+          _per_page: 10,
+        }
+      });
+
+      // Update the notes state with the fetched data
+      dispatch({ 
+        type: 'SET_NOTES', 
+        payload: { 
+          notes: notesResponse.data,
+          totalNotes: parseInt(notesResponse.headers['x-total-count'] || '0')
+        } 
+      });
+
+      // Cache the fetched page
+      dispatch({ 
+        type: 'CACHE_PAGE', 
+        payload: { 
+          page: 1,
+          notes: notesResponse.data 
+        } 
+      });
+
+      // Finally set the current page
+      dispatch({ type: 'SET_PAGE', payload: 1 });
+      
       navigate('/');
     } catch (error) {
-      // Show error message to user
       console.error('Login failed:', error);
       if (axios.isAxiosError(error) && error.response?.status === 401) {
-        // Set error state or show notification
         alert('Invalid username or password');
       }
     }
