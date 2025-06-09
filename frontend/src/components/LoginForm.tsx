@@ -2,21 +2,28 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useNotes } from '../contexts/NotesContext';
 import axios from 'axios';
+
+const API_URL = process.env.REACT_APP_NOTES_URL || 'http://localhost:3001/api';
+
 const LoginForm: React.FC = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
   const { dispatch } = useNotes();
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    try {
-      const response = await axios.post('http://localhost:3001/api/users/login', {
+    
+    // Form validation
+    if (!username.trim() || !password.trim()) {
+      alert('Username and password are required');
+      return;
+    }
+      try {
+      const response = await axios.post(`${API_URL}/users/login`, {
         username,
         password
       });
-      
-      // Set user first
+        // Set user first
       dispatch({ 
         type: 'SET_USER', 
         payload: { 
@@ -24,6 +31,9 @@ const LoginForm: React.FC = () => {
           email: response.data.email 
         } 
       });
+
+      // Store username for display
+      localStorage.setItem('userName', response.data.username || username);
 
       // Clear cache
       dispatch({ type: 'CACHE_PAGE', payload: { page: 1, notes: [] } });

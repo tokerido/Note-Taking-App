@@ -11,19 +11,25 @@ const CreateUserForm: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+    if (!name.trim() || !email.trim() || !username.trim() || !password.trim()) {
+      alert('All fields are required');
+      return;
+    }
       await axios.post('http://localhost:3001/api/users/create-user', {
         name,
         email,
         username,
         password
       });
-      navigate('/');
-    } catch (error) {
-      console.error('User creation failed:', error);
+      navigate('/');    } 
+      catch (error) {
+        console.error('User creation failed:', error);
       // Show error message to user
       if (axios.isAxiosError(error)) {
         const errorMessage = error.response?.data?.error || 'Failed to create user';
-        // Set error state or show notification
+        alert(errorMessage);
+      } else {
+        alert('Failed to create user');
       }
     }
 };

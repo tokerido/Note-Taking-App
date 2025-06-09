@@ -20,22 +20,29 @@ interface NotesState {
   };
 }
 
-// Initial state
-const initialState: NotesState = {
-  notes: [],
-  currentPage: 1,
-  totalNotes: 0,
-  notification: null,
-  newNoteTitle: '',
-  newNoteAuthorName: '',
-  newNoteAuthorEmail: '',
-  newNoteContent: '',
-  user: {
-    token: null,
-    email: null
-  },
-   cachedPages: {}
+// Initial state - load from localStorage if available
+const getInitialState = (): NotesState => {
+  const token = localStorage.getItem('token');
+  const email = localStorage.getItem('userEmail');
+  
+  return {
+    notes: [],
+    currentPage: 1,
+    totalNotes: 0,
+    notification: null,
+    newNoteTitle: '',
+    newNoteAuthorName: '',
+    newNoteAuthorEmail: '',
+    newNoteContent: '',
+    user: {
+      token: token || null,
+      email: email || null
+    },
+    cachedPages: {}
+  };
 };
+
+const initialState: NotesState = getInitialState();
 
 // Define action types
 type Action = 
@@ -121,11 +128,18 @@ const notesReducer = (state: NotesState, action: Action): NotesState => {
         totalNotes: state.totalNotes - 1
       };
     case 'SET_USER':
+      // Store in localStorage for persistence
+      localStorage.setItem('token', action.payload.token);
+      localStorage.setItem('userEmail', action.payload.email);
       return {
         ...state,
         user: action.payload
       };
     case 'LOGOUT':
+      // Clear from localStorage
+      localStorage.removeItem('token');
+      localStorage.removeItem('userEmail');
+      localStorage.removeItem('userName');
       return {
         ...state,
         user: {

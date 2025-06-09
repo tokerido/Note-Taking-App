@@ -301,24 +301,28 @@ const handleLogout = () => {
                 placeholder="Write a new note title..."
                 value={newNoteTitle}
                 onChange={(e) => dispatch({ type: 'SET_NEW_NOTE_TITLE', payload: e.target.value })}
+                data-testid="input_new_note_title"
               />
               <input
                 type="text"
                 placeholder="Author name"
                 value={newNoteAuthorName}
                 onChange={(e) => dispatch({ type: 'SET_NEW_NOTE_AUTHOR_NAME', payload: e.target.value })}
+                data-testid="input_new_note_author_name"
               />
               <input
                 type="email"
                 placeholder="Author email"
                 value={user?.email || ''} // Use logged-in user's email
                 disabled={true}
+                data-testid="input_new_note_author_email"
               />
               <textarea
                 name="text_input_new_note"
                 placeholder="Write a new note content..."
                 value={newNoteContent}
                 onChange={(e) => dispatch({ type: 'SET_NEW_NOTE_CONTENT', payload: e.target.value })}
+                data-testid="input_new_note_content"
               />
               <div className="form-actions">
                 <button
