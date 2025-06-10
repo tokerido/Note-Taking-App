@@ -5,6 +5,10 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
     try {
         const { username, password } = req.body;
 
+        if (!username || !password) {
+            return res.status(400).json({ error: 'Username and password are required' });
+        }
+
         const userInfo = await usersService.loginUser(username, password);
         if (!userInfo) {
             return res.status(401).json({ error: 'Invalid username or password' });

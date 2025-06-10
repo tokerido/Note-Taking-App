@@ -46,77 +46,108 @@ const MainContent: React.FC = () => {
   const [showAddNoteForm, setShowAddNoteForm] = React.useState(false);
   const totalPages = Math.max(1, Math.ceil(totalNotes / 10));
 
-  useEffect(() => {
-  const fetchNotes = async () => {
-    try {
-      // Check cache first
-      if (state.cachedPages[currentPage]) {
-        dispatch({ 
-          type: 'SET_NOTES', 
-          payload: { 
-            notes: state.cachedPages[currentPage],
-            totalNotes 
-          } 
-        });
-        return;
-      }
+useEffect(() => {
+  const fetchAndCachePages = async () => {
+  try {
+    // Calculate the window of pages to cache
+    let start = 0;
+    let end = 0;
 
-      // Fetch current page
-      const response = await axios.get(`${API_URL}/notes`, {
+    if (currentPage <= 3) {
+      start = 1;
+      end = Math.min(5, totalPages);
+    } else if (currentPage >= totalPages - 2) {
+      start = Math.max(1, totalPages - 4);
+      end = totalPages;
+    } else {
+      start = currentPage - 2;
+      end = currentPage + 2;
+    }
+
+    const pagesToCache = [];
+    for (let i = start; i <= end; i++) {
+      pagesToCache.push(i);
+    }
+
+    // Check if current page is in cache first
+    if (state.cachedPages[currentPage]) {
+      // Use cached data for current page
+      dispatch({ 
+        type: 'SET_NOTES', 
+        payload: { 
+          notes: state.cachedPages[currentPage],
+          totalNotes: state.totalNotes
+        } 
+      });
+    } else {
+      // Fetch current page if not in cache
+      const currentPageResponse = await axios.get(`${API_URL}/notes`, {
         params: {
           _page: currentPage,
           _per_page: POSTS_PER_PAGE,
         }
       });
 
-      // Cache and set current page
+      // Set the current page notes
+      dispatch({ 
+        type: 'SET_NOTES', 
+        payload: { 
+          notes: currentPageResponse.data,
+          totalNotes: parseInt(currentPageResponse.headers['x-total-count'] || '0')
+        } 
+      });
+
+      // Cache the current page
       dispatch({ 
         type: 'CACHE_PAGE', 
         payload: { 
           page: currentPage,
-          notes: response.data 
+          notes: currentPageResponse.data 
         } 
       });
+    }
+      
+      // Fetch and cache other pages
+      const fetchPromises = pagesToCache
+        .filter(page => page !== currentPage) // Skip current page as we already fetched it
+        .map(async (page) => {
+          if (!state.cachedPages[page]) {
+            const response = await axios.get(`${API_URL}/notes`, {
+              params: {
+                _page: page,
+                _per_page: POSTS_PER_PAGE,
+              }
+            });
 
-      dispatch({ 
-        type: 'SET_NOTES', 
-        payload: { 
-          notes: response.data, 
-          totalNotes: parseInt(response.headers['x-total-count'] || '0')
-        } 
-      });
-
-      // Pre-fetch next page if available
-      if (currentPage < totalPages) {
-        const nextPageResponse = await axios.get(`${API_URL}/notes`, {
-          params: {
-            _page: currentPage + 1,
-            _per_page: POSTS_PER_PAGE,
+            dispatch({ 
+              type: 'CACHE_PAGE', 
+              payload: { page, notes: response.data } 
+            });
           }
         });
 
-        dispatch({ 
-          type: 'CACHE_PAGE', 
-          payload: { 
-            page: currentPage + 1,
-            notes: nextPageResponse.data 
-          } 
-        });
-      }
+      await Promise.all(fetchPromises);
+
+      // Clean up pages outside the window
+      Object.keys(state.cachedPages).forEach(pageStr => {
+        const page = Number(pageStr);
+        if (page < start || page > end) {
+          dispatch({ type: 'REMOVE_FROM_CACHE', payload: page });
+        }
+      });
+
     } catch (error) {
       console.error('Error fetching notes:', error);
       dispatch({ type: 'SET_NOTIFICATION', payload: 'Failed to load notes' });
     }
   };
 
-  fetchNotes();
-}, [currentPage, totalPages, state.cachedPages, dispatch]);
+  fetchAndCachePages();
+}, [currentPage, totalPages]);
 
   const handlePageChange = (page: number) => {
     dispatch({ type: 'SET_PAGE', payload: page });
   };
-
-
 
   const isSaveButtonDisabled = () => {
     // Only check title and content since author name is optional
@@ -124,41 +155,82 @@ const MainContent: React.FC = () => {
   };
 
   const handleAddNote = async () => {
-    try {
-      if (!newNoteTitle.trim() || !newNoteContent.trim()) {
-        dispatch({ type: 'SET_NOTIFICATION', payload: 'Title and content are required' });
-        return;
-      }
+  try {
+    if (!newNoteTitle.trim() || !newNoteContent.trim()) {
+      dispatch({ type: 'SET_NOTIFICATION', payload: 'Title and content are required' });
+      return;
+    }
 
-      // Always use the logged-in user's details as author
+    // Always use the logged-in user's details as author
     const author = {
       name: newNoteAuthorName,
       email: user?.email || ''
     };
 
-      const response = await axios.post(`${API_URL}/notes`, {
-        title: newNoteTitle,
-        author,
-        content: newNoteContent
-      }, {
-        headers: user?.token ? {
-          'Authorization': `Bearer ${user.token}`
-        } : {}
+    // Create the new note
+    const response = await axios.post(`${API_URL}/notes`, {
+      title: newNoteTitle,
+      content: newNoteContent,
+      author
+    }, {
+      headers: user?.token ? {
+        'Authorization': `Bearer ${user.token}`
+      } : {}
+    });
+
+    // After adding new note, re-fetch all cached pages since content shifts
+    const cachedPageNumbers = Object.keys(state.cachedPages).map(Number).sort((a, b) => a - b);
+    
+    const fetchPromises = cachedPageNumbers.map(async (page) => {
+      const pageResponse = await axios.get(`${API_URL}/notes`, {
+        params: {
+          _page: page,
+          _per_page: POSTS_PER_PAGE,
+        }
       });
 
-      dispatch({ type: 'ADD_NOTE', payload: response.data });
-      dispatch({ type: 'CLEAR_NEW_NOTE_FORM' });
-      dispatch({ type: 'SET_NOTIFICATION', payload: 'Added a new note' });
-      setShowAddNoteForm(false);
+      // Update cache for this page
+      dispatch({ 
+        type: 'CACHE_PAGE', 
+        payload: { 
+          page,
+          notes: pageResponse.data 
+        } 
+      });
 
-      setTimeout(() => {
-        dispatch({ type: 'SET_NOTIFICATION', payload: null });
-      }, 3000);
-    } catch (error) {
-      console.error('Error adding note:', error);
-      dispatch({ type: 'SET_NOTIFICATION', payload: 'Failed to add note' });
+      // If this is page 1 or current page, update the display
+      if (page === 1 || page === currentPage) {
+        dispatch({ 
+          type: 'SET_NOTES', 
+          payload: { 
+            notes: pageResponse.data,
+            totalNotes: parseInt(pageResponse.headers['x-total-count'] || '0')
+          } 
+        });
+      }
+    });
+
+    // Wait for all page updates to complete
+    await Promise.all(fetchPromises);
+
+    // Navigate to page 1 to see the new note
+    if (currentPage !== 1) {
+      dispatch({ type: 'SET_PAGE', payload: 1 });
     }
-  };
+
+    // Clear form and show notification
+    dispatch({ type: 'CLEAR_NEW_NOTE_FORM' });
+    dispatch({ type: 'SET_NOTIFICATION', payload: 'Added a new note' });
+    setShowAddNoteForm(false);
+
+    setTimeout(() => {
+      dispatch({ type: 'SET_NOTIFICATION', payload: null });
+    }, 3000);
+  } catch (error) {
+    console.error('Error adding note:', error);
+    dispatch({ type: 'SET_NOTIFICATION', payload: 'Failed to add note' });
+  }
+};
 
   const handleCancelAddNote = () => {
     dispatch({ type: 'CLEAR_NEW_NOTE_FORM' });
@@ -183,6 +255,20 @@ const MainContent: React.FC = () => {
         } : {}
       });
 
+        // Update cache only for current page
+      if (state.cachedPages[currentPage]) {
+        const updatedCachedNotes = state.cachedPages[currentPage].map(note => 
+          note._id === id ? response.data : note
+        );
+        
+        dispatch({ 
+          type: 'CACHE_PAGE', 
+          payload: { 
+            page: currentPage, 
+            notes: updatedCachedNotes 
+          } 
+        });
+      }
       dispatch({ type: 'UPDATE_NOTE', payload: response.data });
       dispatch({ type: 'SET_NOTIFICATION', payload: 'Note updated' });
 
@@ -196,65 +282,75 @@ const MainContent: React.FC = () => {
   };
 
   const handleDeleteNote = async (id: string) => {
-    try {
-      await axios.delete(`${API_URL}/notes/${id}`, {
-        headers: user?.token ? {
-          'Authorization': `Bearer ${user.token}`
-        } : {}
-      });
+  try {
+    await axios.delete(`${API_URL}/notes/${id}`, {
+      headers: user?.token ? {
+        'Authorization': `Bearer ${user.token}`
+      } : {}
+    });
 
-      dispatch({ type: 'DELETE_NOTE', payload: id });
-      dispatch({ type: 'SET_NOTIFICATION', payload: 'Note deleted' });
+    // Remove note from current display
+    dispatch({ type: 'DELETE_NOTE', payload: id });
 
-      setTimeout(() => {
-        dispatch({ type: 'SET_NOTIFICATION', payload: null });
-      }, 3000);
-    } catch (error) {
-      console.error('Error deleting note:', error);
-      dispatch({ type: 'SET_NOTIFICATION', payload: 'Failed to delete note' });
-    }
-  };
+    // Determine which pages need to be re-cached
+    const pagesToUpdate = [];
+    const cachedPageNumbers = Object.keys(state.cachedPages).map(Number).sort((a, b) => a - b);
+    
+    // Only re-cache current page and subsequent pages up to the last page
+    pagesToUpdate.push(...cachedPageNumbers.filter(page => page >= currentPage));
 
-const handleLogout = () => {
-  // Store only the current page as we need it for re-fetching
-  const currentPage = state.currentPage;
-  
-  // Clear user authentication state
-  dispatch({ type: 'LOGOUT' });
-  localStorage.removeItem('userName');
-
-  // Re-fetch the current page to maintain the same view
-  const fetchCurrentPage = async () => {
-    try {
-      const response = await axios.get(`${API_URL}/notes`, {
+    const fetchPromises = pagesToUpdate.map(async (page) => {
+      const pageResponse = await axios.get(`${API_URL}/notes`, {
         params: {
-          _page: currentPage,
+          _page: page,
           _per_page: POSTS_PER_PAGE,
         }
       });
 
-      dispatch({ 
-        type: 'SET_NOTES', 
-        payload: { 
-          notes: response.data,
-          totalNotes: parseInt(response.headers['x-total-count'] || '0')
-        } 
-      });
-
-      // Cache the current page
+      // Update cache for this page
       dispatch({ 
         type: 'CACHE_PAGE', 
         payload: { 
-          page: currentPage,
-          notes: response.data 
+          page,
+          notes: pageResponse.data 
         } 
       });
-    } catch (error) {
-      console.error('Error fetching notes after logout:', error);
-    }
-  };
 
-  fetchCurrentPage();
+      // If this is the current page, update the display
+      if (page === currentPage) {
+        dispatch({ 
+          type: 'SET_NOTES', 
+          payload: { 
+            notes: pageResponse.data,
+            totalNotes: parseInt(pageResponse.headers['x-total-count'] || '0')
+          } 
+        });
+      }
+    });
+
+    await Promise.all(fetchPromises);
+
+    // If the current page becomes empty and it's not page 1, go to previous page
+    if (notes.length === 1 && currentPage > 1) {
+      dispatch({ type: 'SET_PAGE', payload: currentPage - 1 });
+    }
+
+    dispatch({ type: 'SET_NOTIFICATION', payload: 'Note deleted' });
+
+    setTimeout(() => {
+      dispatch({ type: 'SET_NOTIFICATION', payload: null });
+    }, 3000);
+  } catch (error) {
+    console.error('Error deleting note:', error);
+    dispatch({ type: 'SET_NOTIFICATION', payload: 'Failed to delete note' });
+  }
+};
+
+const handleLogout = () => {
+  
+  // Clear user authentication state
+  dispatch({ type: 'LOGOUT' });
+  localStorage.removeItem('userName');
 };
 
 

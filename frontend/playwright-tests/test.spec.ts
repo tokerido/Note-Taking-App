@@ -6,6 +6,12 @@ async function waitForNotesLoad(page: Page) {
   await page.waitForTimeout(500);
 }
 
+// Helper function to wait for UI updates
+  async function waitForUIUpdate(page: Page) {
+    await page.waitForTimeout(1000);
+  }
+
+
 test.describe('@crud CRUD Operations', () => {
   
   // Helper function to authenticate before CRUD operations
@@ -106,35 +112,46 @@ test.describe('@crud CRUD Operations', () => {
   test('should delete a note', async ({ page }) => {
     // Authenticate first
     await authenticateUser(page);
-    
-    await page.goto('http://localhost:3000');
-    
-    // Wait for notes to load
-    await page.waitForSelector('.note');
 
-    // Navigate to the last page where we likely have fewer than 10 notes
-    await page.click('button[name="last"]');
+    const userEmail = 'crud@test.com'; 
     
-    // Wait for the last page to load properly
-    await page.waitForTimeout(1000);
+    // Create a note that we'll delete later
+    await page.click('[name="add_new_note"]');
+    await waitForUIUpdate(page);
     
-    // Get initial note count
+    const testNoteTitle = `Test Note for Deletion ${Date.now()}`;
+    await page.fill('input[data-testid="input_new_note_title"]', testNoteTitle);
+    await page.fill('textarea[data-testid="input_new_note_content"]', 'This note will be deleted.');
+    
+    await page.waitForSelector('button:has-text("Save"):not([disabled])');
+    await page.click('button:has-text("Save")');
+    await waitForUIUpdate(page);
+    
+    // Find our specific note by title
+    const noteToDelete = page.locator(`.note:has-text("${testNoteTitle}")`).first();
+    await expect(noteToDelete).toBeVisible();
+    
+    // Verify this is our note by checking the author email
+    const noteText = await noteToDelete.textContent();
+    expect(noteText).toContain(userEmail);
+    
+    // Get the note's ID for deletion
+    const noteId = await noteToDelete.getAttribute('data-testid');
+    expect(noteId).toBeTruthy();
+    
+    // Get initial note count on the page
     const initialCount = await page.locator('.note').count();
     
-    // Get the data-testid of the first note (this contains the MongoDB _id)
-    const firstNoteId = await page.locator('.note').first().getAttribute('data-testid');
+    // Click delete button for our specific note
+    await page.click(`[data-testid="delete-${noteId}"]`);
+    await waitForUIUpdate(page);
     
-    // Use the data-testid for the Delete button
-    await page.click(`[data-testid="delete-${firstNoteId}"]`);
+    // Verify the note was deleted
+    const finalCount = await page.locator('.note').count();
+    expect(finalCount).toBe(initialCount - 1);
     
-    // Wait for the deletion to complete
-    await page.waitForTimeout(1000);
-    
-    // Get the new count
-    const newCount = await page.locator('.note').count();
-    
-    // Verify that exactly one note was deleted
-    expect(newCount).toBe(initialCount - 1);
+    // Verify our specific note is no longer visible
+    await expect(page.locator(`.note:has-text("${testNoteTitle}")`)).not.toBeVisible();
   });
 });
 
@@ -313,11 +330,7 @@ test.describe('Notes App - Pagination and API Interaction', () => {
 
 test.describe('@auth Authentication and Authorization Tests', () => {
   
-  // Helper function to wait for UI updates
-  async function waitForUIUpdate(page: Page) {
-    await page.waitForTimeout(1000);
-  }
-
+  
   // Helper function to create a test user
   async function createTestUser(page: Page, username = 'testuser', name = 'Test User', email = 'test@example.com', password = 'testpass123') {
     await page.goto('http://localhost:3000/create-user');
@@ -327,17 +340,6 @@ test.describe('@auth Authentication and Authorization Tests', () => {
     await page.fill('[data-testid="create_user_form_password"]', password);
     await page.click('[data-testid="create_user_form_create_user"]');
     await waitForUIUpdate(page);
-//     await page.waitForTimeout(2000); // or your preferred wait
-//     console.log('Current URL:', page.url());
-// console.log('Page content:', await page.content());
-//     // Print all accessible buttons
-//     const buttons = await page.$$('button');
-//     console.log('Accessible buttons after navigation:');
-//     for (const btn of buttons) {
-//       const text = await btn.textContent();
-//       const testid = await btn.getAttribute('data-testid');
-//       console.log(`- Button: "${text?.trim()}"${testid ? ` [data-testid="${testid}"]` : ''}`);
-//     }
   }
 
   // Helper function to login
@@ -569,10 +571,6 @@ test.describe('@auth Authentication and Authorization Tests', () => {
     
     // Logout and check that buttons are not visible for guests
     await page.click('[data-testid="logout"]');
-    await waitForUIUpdate(page);
-    
-    // Go back to the last page
-    await page.click('button[name="last"]');
     await waitForUIUpdate(page);
     
     // Note should still be visible but without edit/delete buttons

@@ -23,7 +23,8 @@ const LoginForm: React.FC = () => {
         username,
         password
       });
-        // Set user first
+
+      // Add user's token and email to context
       dispatch({ 
         type: 'SET_USER', 
         payload: { 
@@ -34,38 +35,6 @@ const LoginForm: React.FC = () => {
 
       // Store username for display
       localStorage.setItem('userName', response.data.username || username);
-
-      // Clear cache
-      dispatch({ type: 'CACHE_PAGE', payload: { page: 1, notes: [] } });
-      
-      // Set page and immediately fetch notes for page 1
-      const notesResponse = await axios.get(`${process.env.REACT_APP_NOTES_URL}/notes`, {
-        params: {
-          _page: 1,
-          _per_page: 10,
-        }
-      });
-
-      // Update the notes state with the fetched data
-      dispatch({ 
-        type: 'SET_NOTES', 
-        payload: { 
-          notes: notesResponse.data,
-          totalNotes: parseInt(notesResponse.headers['x-total-count'] || '0')
-        } 
-      });
-
-      // Cache the fetched page
-      dispatch({ 
-        type: 'CACHE_PAGE', 
-        payload: { 
-          page: 1,
-          notes: notesResponse.data 
-        } 
-      });
-
-      // Finally set the current page
-      dispatch({ type: 'SET_PAGE', payload: 1 });
       
       navigate('/');
     } catch (error) {

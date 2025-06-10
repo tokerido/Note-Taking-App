@@ -59,7 +59,8 @@ type Action =
   | { type: 'DELETE_NOTE'; payload: string }
   | { type: 'SET_USER'; payload: { token: string; email: string; } }
   | { type: 'LOGOUT' }
-  | { type: 'CACHE_PAGE'; payload: { page: number; notes: Note[] } };;
+  | { type: 'CACHE_PAGE'; payload: { page: number; notes: Note[] } }
+  | { type: 'REMOVE_FROM_CACHE'; payload: number };
 
 // Reducer function
 const notesReducer = (state: NotesState, action: Action): NotesState => {
@@ -156,6 +157,14 @@ const notesReducer = (state: NotesState, action: Action): NotesState => {
           [action.payload.page]: action.payload.notes
         }
       };
+
+      case 'REMOVE_FROM_CACHE':
+        const newCachedPages = { ...state.cachedPages };
+        delete newCachedPages[action.payload];
+        return {
+          ...state,
+          cachedPages: newCachedPages
+        };
     default:
       return state;
   }
@@ -170,7 +179,7 @@ interface NotesContextProps {
 const NotesContext = createContext<NotesContextProps | undefined>(undefined);
 
 // Context provider component
-export const NotesProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export function NotesProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(notesReducer, initialState);
 
   return (
@@ -178,13 +187,13 @@ export const NotesProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       {children}
     </NotesContext.Provider>
   );
-};
+}
 
 // Custom hook to use the notes context
-export const useNotes = () => {
+export function useNotes() {
   const context = useContext(NotesContext);
   if (context === undefined) {
     throw new Error('useNotes must be used within a NotesProvider');
   }
-  return context;
-};
+  return context;
+}
