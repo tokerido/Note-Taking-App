@@ -5,10 +5,12 @@ export default defineConfig({
   timeout: 30000,
   use: {
     baseURL: 'http://localhost:3000',
-    headless: true,
+    headless: false, // Changed to show browser
     viewport: { width: 1280, height: 720 },
     ignoreHTTPSErrors: true,
     screenshot: 'only-on-failure',
+    // Add trace for better debugging
+    trace: 'on-first-retry',
   },
   projects: [
     {

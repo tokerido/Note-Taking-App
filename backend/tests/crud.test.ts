@@ -353,3 +353,489 @@ describe('Authentication Tests', () => {
     });
   });
 });
+
+describe('README Backend Test Requirements - hw3', () => {
+  describe('POST /api/users/create-user - Create new user', () => {
+    it('should create a new user with required Mongo fields', async () => {
+      const uniqueUsername = `readmeuser_${Date.now()}`;
+      const response = await request(app)
+        .post('/api/users/create-user')
+        .send({
+          name: 'README Test User',
+          email: 'readme@test.com',
+          username: uniqueUsername,
+          password: 'testpass123'
+        });
+      
+      expect(response.status).toBe(201);
+      expect(response.body).toHaveProperty('_id');
+      expect(response.body.name).toBe('README Test User');
+      expect(response.body.email).toBe('readme@test.com');
+      expect(response.body.username).toBe(uniqueUsername);
+      expect(response.body).not.toHaveProperty('passwordHash'); // Should not return password hash for security
+      expect(response.body).not.toHaveProperty('password'); // Raw password should not be returned
+    });
+
+    it('should return 400 for missing required fields', async () => {
+      const response = await request(app)
+        .post('/api/users/create-user')
+        .send({
+          name: 'Incomplete User',
+          email: 'incomplete@test.com'
+          // Missing username and password
+        });
+      
+      expect(response.status).toBe(400);
+      expect(response.body).toHaveProperty('error');
+    });
+  });
+
+  describe('POST /api/users/login - Login with username and password', () => {
+    it('should return signed token on successful login', async () => {
+      const uniqueUsername = `logintest_${Date.now()}`;
+      
+      // Create user first
+      await request(app)
+        .post('/api/users/create-user')
+        .send({
+          name: 'Login Test User',
+          email: 'logintest@test.com',
+          username: uniqueUsername,
+          password: 'testpass123'
+        });
+
+      // Login with correct credentials
+      const response = await request(app)
+        .post('/api/users/login')
+        .send({
+          username: uniqueUsername,
+          password: 'testpass123'
+        });
+      
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveProperty('token');
+      expect(typeof response.body.token).toBe('string');
+      expect(response.body.token.length).toBeGreaterThan(0);
+    });
+
+    it('should return 401 for incorrect credentials as per README', async () => {
+      const response = await request(app)
+        .post('/api/users/login')
+        .send({
+          username: 'nonexistentuser',
+          password: 'wrongpassword'
+        });
+      
+      expect(response.status).toBe(401);
+      expect(response.body).toHaveProperty('error');
+    });
+
+    it('should return 401 for unknown user as per README', async () => {
+      const response = await request(app)
+        .post('/api/users/login')
+        .send({
+          username: 'unknownuser_' + Date.now(),
+          password: 'anypassword'
+        });
+      
+      expect(response.status).toBe(401);
+      expect(response.body).toHaveProperty('error');
+    });
+  });
+});
+
+describe('Backend Error Handling - README Requirements', () => {
+  describe('401 Unauthorized Error Handling', () => {
+    it('should return 401 for requests without authentication token', async () => {
+      const response = await request(app)
+        .post('/api/notes')
+        .send({
+          title: 'Unauthorized Note',
+          content: 'This should fail'
+        });
+      
+      expect(response.status).toBe(401);
+      expect(response.body).toHaveProperty('error');
+    });
+
+    it('should return 401 for requests with invalid token', async () => {
+      const response = await request(app)
+        .post('/api/notes')
+        .set('Authorization', 'Bearer invalidtoken123')
+        .send({
+          title: 'Invalid Token Note',
+          content: 'This should fail'
+        });
+      
+      expect(response.status).toBe(401);
+      expect(response.body).toHaveProperty('error');
+    });
+
+    it('should return 401 for login with incorrect credentials', async () => {
+      const uniqueUsername = `errortest_${Date.now()}`;
+      
+      // Create user first
+      await request(app)
+        .post('/api/users/create-user')
+        .send({
+          name: 'Error Test User',
+          email: 'errortest@test.com',
+          username: uniqueUsername,
+          password: 'correctpass123'
+        });
+
+      // Try login with wrong password
+      const response = await request(app)
+        .post('/api/users/login')
+        .send({
+          username: uniqueUsername,
+          password: 'wrongpassword'
+        });
+      
+      expect(response.status).toBe(401);
+      expect(response.body).toHaveProperty('error');
+    });
+  });
+
+  describe('400 Bad Request Error Handling', () => {
+    it('should return 400 for user creation with missing fields', async () => {
+      const response = await request(app)
+        .post('/api/users/create-user')
+        .send({
+          name: 'Incomplete User'
+          // Missing email, username, password
+        });
+      
+      expect(response.status).toBe(400);
+      expect(response.body).toHaveProperty('error');
+    });
+
+    it('should return 400 for note creation with missing title/content', async () => {
+      const response = await request(app)
+        .post('/api/notes')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          title: 'Test Note'
+          // Missing content
+        });
+      
+      expect(response.status).toBe(400);
+      expect(response.body).toHaveProperty('error');
+      expect(response.body.error).toContain('Title and content are required');
+    });
+
+    it('should return 400 for duplicate username', async () => {
+      const duplicateUsername = `duplicate_error_${Date.now()}`;
+      
+      // Create first user
+      await request(app)
+        .post('/api/users/create-user')
+        .send({
+          name: 'First User',
+          email: 'first@example.com',
+          username: duplicateUsername,
+          password: 'password123'
+        });
+
+      // Try to create second user with same username
+      const response = await request(app)
+        .post('/api/users/create-user')
+        .send({
+          name: 'Second User',
+          email: 'second@example.com',
+          username: duplicateUsername,
+          password: 'password456'
+        });
+      
+      expect(response.status).toBe(400);
+      expect(response.body).toHaveProperty('error');
+    });
+  });
+
+  describe('Global Error Handler', () => {
+    it('should use consistent error response format', async () => {
+      const response = await request(app)
+        .post('/api/users/login')
+        .send({
+          username: 'testuser',
+          password: 'wrongpassword'
+        });
+      
+      expect(response.status).toBe(401);
+      expect(response.body).toHaveProperty('error');
+      expect(typeof response.body.error).toBe('string');
+      expect(response.body).not.toHaveProperty('message'); // Should use 'error' field consistently
+    });
+  });
+
+  describe('README Backend Requirements', () => {
+    describe('User Creation (/users endpoint)', () => {
+      it('should create a new user with all required fields', async () => {
+        const uniqueUsername = `readme_test_${Date.now()}`;
+        const response = await request(app)
+          .post('/api/users/create-user')
+          .send({
+            name: 'README Test User',
+            email: 'readme@test.com',
+            username: uniqueUsername,
+            password: 'testpass123'
+          });
+        
+        expect(response.status).toBe(201);
+        expect(response.body).toHaveProperty('_id');
+        expect(response.body).toHaveProperty('name', 'README Test User');
+        expect(response.body).toHaveProperty('email', 'readme@test.com');
+        expect(response.body).toHaveProperty('username', uniqueUsername);
+        expect(response.body).not.toHaveProperty('password'); // Should not return password
+        expect(response.body).not.toHaveProperty('passwordHash'); // Should not return password hash
+      });
+
+      it('should return 400 for missing name field', async () => {
+        const response = await request(app)
+          .post('/api/users/create-user')
+          .send({
+            email: 'test@example.com',
+            username: 'testuser',
+            password: 'testpass123'
+          });
+        
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty('error');
+        expect(response.body.error).toContain('All fields');
+      });
+
+      it('should return 400 for missing email field', async () => {
+        const response = await request(app)
+          .post('/api/users/create-user')
+          .send({
+            name: 'Test User',
+            username: 'testuser',
+            password: 'testpass123'
+          });
+        
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty('error');
+        expect(response.body.error).toContain('All fields');
+      });
+
+      it('should return 400 for missing username field', async () => {
+        const response = await request(app)
+          .post('/api/users/create-user')
+          .send({
+            name: 'Test User',
+            email: 'test@example.com',
+            password: 'testpass123'
+          });
+        
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty('error');
+        expect(response.body.error).toContain('All fields');
+      });
+
+      it('should return 400 for missing password field', async () => {
+        const response = await request(app)
+          .post('/api/users/create-user')
+          .send({
+            name: 'Test User',
+            email: 'test@example.com',
+            username: 'testuser'
+          });
+        
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty('error');
+        expect(response.body.error).toContain('All fields');
+      });
+
+      it('should return 400 for duplicate username', async () => {
+        const duplicateUsername = `duplicate_readme_${Date.now()}`;
+        
+        // Create first user
+        await request(app)
+          .post('/api/users/create-user')
+          .send({
+            name: 'First User',
+            email: 'first@example.com',
+            username: duplicateUsername,
+            password: 'password123'
+          });
+
+        // Try to create second user with same username
+        const response = await request(app)
+          .post('/api/users/create-user')
+          .send({
+            name: 'Second User',
+            email: 'second@example.com',
+            username: duplicateUsername,
+            password: 'password456'
+          });
+        
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty('error');
+      });
+    });
+
+    describe('User Login (/login endpoint)', () => {
+      it('should login user with correct credentials and return signed token', async () => {
+        const uniqueUsername = `login_test_${Date.now()}`;
+        
+        // Create user first
+        await request(app)
+          .post('/api/users/create-user')
+          .send({
+            name: 'Login Test User',
+            email: 'login@test.com',
+            username: uniqueUsername,
+            password: 'testpass123'
+          });
+
+        // Login with correct credentials
+        const response = await request(app)
+          .post('/api/users/login')
+          .send({
+            username: uniqueUsername,
+            password: 'testpass123'
+          });
+        
+        expect(response.status).toBe(200);
+        expect(response.body).toHaveProperty('token');
+        expect(response.body).toHaveProperty('username', uniqueUsername);
+        expect(response.body).toHaveProperty('name', 'Login Test User');
+        expect(response.body).toHaveProperty('email', 'login@test.com');
+        expect(typeof response.body.token).toBe('string');
+        expect(response.body.token.length).toBeGreaterThan(0);
+      });
+
+      it('should return 401 for unknown username', async () => {
+        const response = await request(app)
+          .post('/api/users/login')
+          .send({
+            username: 'unknownuser_' + Date.now(),
+            password: 'anypassword'
+          });
+        
+        expect(response.status).toBe(401);
+        expect(response.body).toHaveProperty('error');
+        expect(response.body.error).toContain('Invalid username or password');
+      });
+
+      it('should return 401 for incorrect password', async () => {
+        const uniqueUsername = `wrong_pass_test_${Date.now()}`;
+        
+        // Create user first
+        await request(app)
+          .post('/api/users/create-user')
+          .send({
+            name: 'Wrong Pass Test User',
+            email: 'wrongpass@test.com',
+            username: uniqueUsername,
+            password: 'correctpass123'
+          });
+
+        // Try login with wrong password
+        const response = await request(app)
+          .post('/api/users/login')
+          .send({
+            username: uniqueUsername,
+            password: 'wrongpassword'
+          });
+        
+        expect(response.status).toBe(401);
+        expect(response.body).toHaveProperty('error');
+        expect(response.body.error).toContain('Invalid username or password');
+      });
+
+      it('should return 400 for missing username', async () => {
+        const response = await request(app)
+          .post('/api/users/login')
+          .send({
+            password: 'testpass123'
+          });
+        
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty('error');
+        expect(response.body.error).toContain('Username and password are required');
+      });
+
+      it('should return 400 for missing password', async () => {
+        const response = await request(app)
+          .post('/api/users/login')
+          .send({
+            username: 'testuser'
+          });
+        
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty('error');
+        expect(response.body.error).toContain('Username and password are required');
+      });
+
+      it('should return 400 for empty username', async () => {
+        const response = await request(app)
+          .post('/api/users/login')
+          .send({
+            username: '',
+            password: 'testpass123'
+          });
+        
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty('error');
+        expect(response.body.error).toContain('Username and password are required');
+      });
+
+      it('should return 400 for empty password', async () => {
+        const response = await request(app)
+          .post('/api/users/login')
+          .send({
+            username: 'testuser',
+            password: ''
+          });
+        
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty('error');
+        expect(response.body.error).toContain('Username and password are required');
+      });
+    });
+
+    describe('Authentication Token Tests', () => {
+      it('should return 401 for missing authorization header', async () => {
+        const response = await request(app)
+          .post('/api/notes')
+          .send({
+            title: 'Test Note',
+            content: 'Test Content'
+          });
+        
+        expect(response.status).toBe(401);
+        expect(response.body).toHaveProperty('error');
+        expect(response.body.error).toContain('token missing');
+      });
+
+      it('should return 401 for invalid token format', async () => {
+        const response = await request(app)
+          .post('/api/notes')
+          .set('Authorization', 'InvalidToken')
+          .send({
+            title: 'Test Note',
+            content: 'Test Content'
+          });
+        
+        expect(response.status).toBe(401);
+        expect(response.body).toHaveProperty('error');
+        expect(response.body.error).toContain('token missing');
+      });
+
+      it('should return 401 for invalid JWT token', async () => {
+        const response = await request(app)
+          .post('/api/notes')
+          .set('Authorization', 'Bearer invalidjwttoken')
+          .send({
+            title: 'Test Note',
+            content: 'Test Content'
+          });
+        
+        expect(response.status).toBe(401);
+        expect(response.body).toHaveProperty('error');
+        expect(response.body.error).toContain('token invalid');
+      });
+    });
+  });
+});

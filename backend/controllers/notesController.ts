@@ -18,12 +18,12 @@ export const createNote = async (req: Request, res: Response, next: NextFunction
 
         // Validate input
         if (!title || !content) {
-            return res.status(400).json({ message: "Title and content are required" });
+            return res.status(400).json({ error: "Title and content are required" });
         }
 
         // Validate author structure
         if (author && (!author.name || !author.email)) {
-            return res.status(400).json({ message: "Author must have a name and email" });
+            return res.status(400).json({ error: "Author must have a name and email" });
         }
 
         // Create the note
@@ -54,7 +54,7 @@ export const getNoteById = async (req: Request, res: Response, next: NextFunctio
         if (note) {
             res.status(200).json(note);
         } else {
-            res.status(404).json({ message: 'Note not found' });
+            res.status(404).json({ error: 'Note not found' });
         }
     } catch (e) {
         next(e);
@@ -67,7 +67,7 @@ export const getNoteByIndex = async (req: Request, res: Response, next: NextFunc
         if (note) {
             res.status(200).json(note);
         } else {
-            res.status(404).json({ message: 'Note not found' });
+            res.status(404).json({ error: 'Note not found' });
         }
     } catch (e) {
         next(e);
@@ -80,12 +80,12 @@ export const updateNoteById = async (req: Request, res: Response, next: NextFunc
 
         // Validate input
         if (!title || !content) {
-            return res.status(400).json({ message: "Title and content are required" });
+            return res.status(400).json({ error: "Title and content are required" });
         }
 
         // Validate author structure
         if (author && (!author.name || !author.email)) {
-            return res.status(400).json({ message: "Author must have a name and email" });
+            return res.status(400).json({ error: "Author must have a name and email" });
         }
 
         // Update the note
@@ -102,12 +102,12 @@ export const updateNoteByIndex = async (req: Request, res: Response, next: NextF
 
         // Validate input
         if (!title || !content) {
-            return res.status(400).json({ message: "Title and content are required" });
+            return res.status(400).json({ error: "Title and content are required" });
         }
 
         // Validate author structure
         if (author && (!author.name || !author.email)) {
-            return res.status(400).json({ message: "Author must have a name and email" });
+            return res.status(400).json({ error: "Author must have a name and email" });
         }
 
         // Update the note
@@ -125,7 +125,7 @@ export const deleteNoteById = async (req: Request, res: Response, next: NextFunc
       if (deletedNote) {
         res.status(204).send();
       } else {
-        res.status(404).json({ message: 'Note not found' });
+        res.status(404).json({ error: 'Note not found' });
       }
     } catch (e) {
       console.error('Error deleting note:', e); // Added debug log
@@ -139,7 +139,7 @@ export const deleteNoteByIndex = async (req: Request, res: Response, next: NextF
         if (deletedNote) {
             res.status(204).send();
         } else {
-            res.status(404).json({ message: 'Note not found' });
+            res.status(404).json({ error: 'Note not found' });
         }
     } catch (e) {
         next(e);
