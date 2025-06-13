@@ -37,3 +37,5 @@ src/assets
 !tsconfig.app.json
 !tsconfig.json
 !tsconfig.node.json
+tmp_submission_check
+presubmission_tests
