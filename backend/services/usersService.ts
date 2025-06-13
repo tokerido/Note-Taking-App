@@ -21,7 +21,16 @@ export const signupUser = async (input: UserInput) => {
         passwordHash
     });
 
-    return await newUser.save();
+    //added 13.06
+    const savedUser = await newUser.save();
+    
+    // Return user without passwordHash for security
+    return {
+        _id: savedUser._id,
+        name: savedUser.name,
+        email: savedUser.email,
+        username: savedUser.username
+    };
 }
 
 export const loginUser = async (username: string, password: string) => {

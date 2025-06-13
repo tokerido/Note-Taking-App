@@ -161,59 +161,78 @@ useEffect(() => {
       return;
     }
 
-    // Always use the logged-in user's details as author
+    // Define author similar to the working code
     const author = {
-      name: newNoteAuthorName,
+      name: newNoteAuthorName.trim(), 
       email: user?.email || ''
     };
 
-    // Create the new note
+    // Follow the working pattern exactly
     const response = await axios.post(`${API_URL}/notes`, {
-      title: newNoteTitle,
-      content: newNoteContent,
-      author
+      title: newNoteTitle.trim(),
+      author,
+      content: newNoteContent.trim()
     }, {
       headers: user?.token ? {
         'Authorization': `Bearer ${user.token}`
       } : {}
     });
 
-    // After adding new note, re-fetch all cached pages since content shifts
-    const cachedPageNumbers = Object.keys(state.cachedPages).map(Number).sort((a, b) => a - b);
+    // Update current page's notes
+    dispatch({ type: 'ADD_NOTE', payload: response.data });
     
-    const fetchPromises = cachedPageNumbers.map(async (page) => {
-      const pageResponse = await axios.get(`${API_URL}/notes`, {
-        params: {
-          _page: page,
-          _per_page: POSTS_PER_PAGE,
-        }
-      });
-
-      // Update cache for this page
+    // Update cache for page 1 since new notes go there
+    if (state.cachedPages[1]) {
       dispatch({ 
         type: 'CACHE_PAGE', 
         payload: { 
-          page,
-          notes: pageResponse.data 
+          page: 1, 
+          notes: [response.data, ...state.cachedPages[1].slice(0, 9)] 
         } 
       });
+    }
 
-      // If this is page 1 or current page, update the display
-      if (page === 1 || page === currentPage) {
+    // Now we need to update all subsequent cached pages
+    // because they each get the last note from the page before
+    const cachedPageNumbers = Object.keys(state.cachedPages)
+      .map(Number)
+      .filter(page => page > 1)
+      .sort((a, b) => a - b);
+    
+    if (cachedPageNumbers.length > 0) {
+      // Re-fetch affected pages
+      const fetchPromises = cachedPageNumbers.map(async (page) => {
+        const pageResponse = await axios.get(`${API_URL}/notes`, {
+          params: {
+            _page: page,
+            _per_page: POSTS_PER_PAGE,
+          }
+        });
+
         dispatch({ 
-          type: 'SET_NOTES', 
+          type: 'CACHE_PAGE', 
           payload: { 
-            notes: pageResponse.data,
-            totalNotes: parseInt(pageResponse.headers['x-total-count'] || '0')
+            page,
+            notes: pageResponse.data 
           } 
         });
-      }
-    });
 
-    // Wait for all page updates to complete
-    await Promise.all(fetchPromises);
+        // Update displayed notes and total notes count if this is current page
+        if (page === currentPage) {
+          dispatch({ 
+            type: 'SET_NOTES', 
+            payload: { 
+              notes: pageResponse.data,
+              totalNotes: parseInt(pageResponse.headers['x-total-count'] || '0')
+            } 
+          });
+        }
+      });
 
-    // Navigate to page 1 to see the new note
+      await Promise.all(fetchPromises);
+    }
+
+    // If we're not on page 1, we need to fetch it to update the display
     if (currentPage !== 1) {
       dispatch({ type: 'SET_PAGE', payload: 1 });
     }
