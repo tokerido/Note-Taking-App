@@ -1,17 +1,29 @@
 import jwt from 'jsonwebtoken';
 import { Request, Response, NextFunction } from 'express';
+import mongoose from 'mongoose';
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: {
+        id: mongoose.Schema.Types.ObjectId;
+        username: string;
+      };
+    }
+  }
+}
 
 const authenticator = (req: Request, res: Response, next: NextFunction) => {
   const auth = req.get('authorization');
   if (auth && auth.startsWith('Bearer ')) {
     try {
-      const decoded = jwt.verify(auth.replace('Bearer ', ''), process.env.SECRET as string);
-      //added 13.06
-      // Add user info to request for use in controllers
-      (req as any).user = decoded;
-    } catch (error) {
-      // Pass JWT errors to error handler for consistent 401 responses
-      return next({ name: 'JsonWebTokenError', message: 'token invalid' });
+      const decoded = jwt.verify(auth.replace('Bearer ', ''), process.env.SECRET as string) as any;
+      req.user = {
+        id: decoded.id,
+        username: decoded.username
+      };
+    } catch {
+      return res.status(401).json({ error: 'token invalid' });
     }
   } else {
     return res.status(401).json({ error: 'token missing' });

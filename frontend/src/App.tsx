@@ -169,9 +169,9 @@ useEffect(() => {
 
     // Follow the working pattern exactly
     const response = await axios.post(`${API_URL}/notes`, {
-      title: newNoteTitle.trim(),
-      author,
-      content: newNoteContent.trim()
+      title: newNoteTitle,
+      content: newNoteContent,
+      author: author,
     }, {
       headers: user?.token ? {
         'Authorization': `Bearer ${user.token}`

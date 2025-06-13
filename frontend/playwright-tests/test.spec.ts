@@ -144,16 +144,12 @@ test.describe('@crud CRUD Operations', () => {
     const noteId = await noteToDelete.getAttribute('data-testid');
     expect(noteId).toBeTruthy();
     
-    // Get initial note count on the page
-    const initialCount = await page.locator('.note').count();
     // Click delete button for our specific note
-  await page.click(`[data-testid="delete-${noteId}"]`);
-  await waitForUIUpdate(page);
-  
-  // Primary check: Verify the specific note is gone (this is the correct test)
-  await expect(page.locator(`.note:has-text("${testNoteTitle}")`)).not.toBeVisible();  
-  // The note count on current page might stay the same due to pagination
-  // where notes from next page shift up - this is expected behavior
+    await page.click(`[data-testid="delete-${noteId}"]`);
+    await waitForUIUpdate(page);
+    
+    // Verify our specific note is no longer visible
+    await expect(page.locator(`.note:has-text("${testNoteTitle}")`)).not.toBeVisible();
   });
 });
 

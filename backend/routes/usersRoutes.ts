@@ -4,7 +4,7 @@ import { signup, login } from '../controllers/userController.js';
 const usersRouter = express.Router();
 
 // These should be public routes
-usersRouter.post('/create-user', signup);  // Changed from /users/create-user
-usersRouter.post('/login', login);         // Changed from /users/login
+usersRouter.post('/create-user', signup);
+usersRouter.post('/login', login);  
 
 export default usersRouter;
