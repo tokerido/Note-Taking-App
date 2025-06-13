@@ -6,22 +6,22 @@ const saltRounds = 10;
 
 
 export const signupUser = async (input: UserInput) => {
-    // Check if user already exists
-    const existingUser = await User.findOne({ username: input.username });
-    if (existingUser) {
-        return null;
-    }
+        // Check if user already exists
+        const existingUser = await User.findOne({ username: input.username });
+        if (existingUser) {
+            return null;
+        }
 
-    // Hash the password
-    const passwordHash = await bcrypt.hash(input.password, saltRounds);
-    const newUser = new User({
-        name: input.name,
-        email: input.email,
-        username: input.username,
-        passwordHash
-    });
+        // Hash the password
+        const passwordHash = await bcrypt.hash(input.password, saltRounds);
+        const newUser = new User({
+            name: input.name,
+            email: input.email,
+            username: input.username,
+            passwordHash
+        });
 
-    return await newUser.save();
+        return await newUser.save();
 }
 
 export const loginUser = async (username: string, password: string) => {
