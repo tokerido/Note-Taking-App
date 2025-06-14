@@ -1,7 +1,11 @@
 import dotenv from 'dotenv';
+import path from 'path';
 import connectDB from './config/db.js';
 import app from './expressApp.js';
 
+// Load .env from parent directory (since presubmission script copies it to root)
+dotenv.config({ path: path.resolve('../.env') });
+// Also try current directory as fallback
 dotenv.config();
 
 const MONGODB_URL = process.env.MONGODB_CONNECTION_URL;
