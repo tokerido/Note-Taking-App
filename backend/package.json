@@ -3,14 +3,17 @@
   "version": "1.0.0",
   "main": "server.ts",
   "type": "module",
+  
   "scripts": {
     "build": "tsc",
     "prestart": "npm run build",
     "start": "node dist/server.js",
+    "backend": "npm run build && node dist/server.js",
     "predev": "npm run build",
     "dev": "set NODE_ENV=dev && nodemon dist/server.js",
     "stop": "kill-port 3001",
-    "test": "jest"
+    "test": "jest",
+    "preindex": "npm run build"
   },
   "keywords": [],
   "author": "",
