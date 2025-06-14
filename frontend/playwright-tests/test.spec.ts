@@ -108,6 +108,7 @@ test.describe('@crud CRUD Operations', () => {
     
     // Wait for the textarea to disappear (indicating save is complete)
     await page.waitForSelector(`[data-testid="text_input-${firstNoteId}"]`, { state: 'detached', timeout: 5000 });
+    waitForNotesLoad(page);
     
     // Verify the note content was updated
     const updatedNote = await page.locator(`.note[data-testid="${firstNoteId}"]`);
@@ -146,7 +147,7 @@ test.describe('@crud CRUD Operations', () => {
     
     // Click delete button for our specific note
     await page.click(`[data-testid="delete-${noteId}"]`);
-    await waitForUIUpdate(page);
+    waitForUIUpdate(page);
     
     // Verify our specific note is no longer visible
     await expect(page.locator(`.note:has-text("${testNoteTitle}")`)).not.toBeVisible();
