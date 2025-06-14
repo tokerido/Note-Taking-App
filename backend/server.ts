@@ -1,8 +1,12 @@
 import dotenv from 'dotenv';
+import path from 'path';
 import connectDB from './config/db.js';
 import app from './expressApp.js';
 
-dotenv.config();
+// Try to load .env from backend directory first, then from parent (root) directory
+// This handles both local development (backend/.env) and presubmission script (root/.env)
+dotenv.config({ path: '.env' });
+dotenv.config({ path: '../.env' });
 
 const MONGODB_URL = process.env.MONGODB_CONNECTION_URL;
 const PORT = process.env.PORT || 3001;
