@@ -936,5 +936,3 @@ test.describe('@caching Caching Tests', () => {
     expect(requestsAfterMove - requestsBeforeMove).toBeLessThan(5); // Allow some requests
   });
 });
-
-
