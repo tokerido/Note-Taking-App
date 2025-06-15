@@ -9,7 +9,6 @@ export default defineConfig({
     viewport: { width: 1280, height: 720 },
     ignoreHTTPSErrors: true,
     screenshot: 'only-on-failure',
-    // Add trace for better debugging
     trace: 'on-first-retry',
   },
   projects: [

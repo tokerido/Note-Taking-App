@@ -24,7 +24,7 @@ const LoginForm: React.FC = () => {
         password
       });
 
-      // Add user's token and email to context
+      // Adds user's token and email to context
       dispatch({ 
         type: 'SET_USER', 
         payload: { 
@@ -33,7 +33,7 @@ const LoginForm: React.FC = () => {
         } 
       });
 
-      // Store username for display
+      // Stores username for display
       localStorage.setItem('userName', response.data.username || username);
       
       navigate('/');

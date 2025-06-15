@@ -66,7 +66,7 @@ test.describe('@crud CRUD Operations', () => {
     await page.click('button:has-text("Save")');
     
     // Wait for the note to appear instead of arbitrary timeout
-    await page.waitForSelector('.note:has-text("New Note Title Frontend")', { timeout: 5000 });
+    await waitForNotesLoad(page);
     
     // Look for a note with specific content rather than assuming position
     const newNote = await page.locator('.note:has-text("New Note Title Frontend")').first();

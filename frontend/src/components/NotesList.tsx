@@ -36,7 +36,7 @@ const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) =
       title: editedTitle,
       author: {
         name: editedAuthorName,
-        email: note.author?.email || '', // Keep original email
+        email: note.author?.email || '', // Keeps original email
       },
       content: editedContent,
     };
@@ -53,12 +53,9 @@ const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) =
 };
 
 const isSaveButtonDisabled = () => {
-  // Only check title and content - they are required
   if (!editedTitle.trim() || !editedContent.trim()) {
     return true;
   }
-
-  // Author name is optional, no need to validate email as it's not editable
   return false;
 };
 
@@ -93,7 +90,7 @@ const isSaveButtonDisabled = () => {
               id={`author-email-${note._id}`}
               data-testid={`text_input_author_email-${note._id}`}
               value={note.author?.email || ''}
-              disabled={true} // Make email read-only
+              disabled={true} // Makes email read-only
             />
           </div>
           <div className="form-group">

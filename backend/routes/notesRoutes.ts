@@ -13,12 +13,10 @@ import {
 
 const notesRouter = express.Router();
 
-// Keep GET routes public
 notesRouter.get('/notes', getNotes);
 notesRouter.get('/notes/:id', getNoteById);
 notesRouter.get('/notes/by-index/:i', getNoteByIndex);
 
-// Add authenticator to modification routes
 notesRouter.post('/notes', authenticator, createNote);
 notesRouter.put('/notes/:id', authenticator, updateNoteById);
 notesRouter.delete('/notes/:id', authenticator, deleteNoteById);

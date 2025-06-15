@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect , useRef} from 'react';
 import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import './App.css';
@@ -12,7 +12,7 @@ import CreateUserForm from './components/CreateUserForm';
 const API_URL = process.env.REACT_APP_NOTES_URL || 'http://localhost:3001/api';
 const POSTS_PER_PAGE = 10;
 
-// Add this before MainContent component:
+
 const axiosWithAuth = axios.create({
   baseURL: API_URL,
   headers: {
@@ -21,7 +21,7 @@ const axiosWithAuth = axios.create({
 });
 
 axiosWithAuth.interceptors.request.use(config => {
-  const token = localStorage.getItem('token'); // Get token from storage
+  const token = localStorage.getItem('token'); // Gets token from storage
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -38,7 +38,6 @@ const MainContent: React.FC = () => {
     notification,
     newNoteTitle,
     newNoteAuthorName,
-   // newNoteAuthorEmail,
     newNoteContent,
     user
   } = state;
@@ -46,8 +45,16 @@ const MainContent: React.FC = () => {
   const [showAddNoteForm, setShowAddNoteForm] = React.useState(false);
   const totalPages = Math.max(1, Math.ceil(totalNotes / 10));
 
+  const fetchingRef = useRef<Set<number>>(new Set());
+
 useEffect(() => {
   const fetchAndCachePages = async () => {
+
+  // Prevent multiple fetches for the same page
+  if (fetchingRef.current.has(currentPage)) {
+    return; // Already fetching this page
+  }
+
   try {
     // Calculate the window of pages to cache
     let start = 0;
@@ -68,6 +75,9 @@ useEffect(() => {
     for (let i = start; i <= end; i++) {
       pagesToCache.push(i);
     }
+
+    // Mark as fetching
+    fetchingRef.current.add(currentPage);
 
     // Check if current page is in cache first
     if (state.cachedPages[currentPage]) {
@@ -139,6 +149,9 @@ useEffect(() => {
     } catch (error) {
       console.error('Error fetching notes:', error);
       dispatch({ type: 'SET_NOTIFICATION', payload: 'Failed to load notes' });
+    } finally {
+      // Clean up fetching state
+      fetchingRef.current.delete(currentPage);
     }
   };
 
@@ -150,7 +163,6 @@ useEffect(() => {
   };
 
   const isSaveButtonDisabled = () => {
-    // Only check title and content since author name is optional
     return !newNoteTitle.trim() || !newNoteContent.trim() || !newNoteAuthorName.trim();
   };
 
@@ -161,13 +173,13 @@ useEffect(() => {
       return;
     }
 
-    // Define author similar to the working code
+    
     const author = {
       name: newNoteAuthorName.trim(), 
       email: user?.email || ''
     };
 
-    // Follow the working pattern exactly
+   
     const response = await axios.post(`${API_URL}/notes`, {
       title: newNoteTitle,
       content: newNoteContent,
@@ -178,10 +190,10 @@ useEffect(() => {
       } : {}
     });
 
-    // Update current page's notes
+    // Updates current page's notes
     dispatch({ type: 'ADD_NOTE', payload: response.data });
     
-    // Update cache for page 1 since new notes go there
+    // Updates cache for page 1 since new notes go there
     if (state.cachedPages[1]) {
       dispatch({ 
         type: 'CACHE_PAGE', 
@@ -192,8 +204,7 @@ useEffect(() => {
       });
     }
 
-    // Now we need to update all subsequent cached pages
-    // because they each get the last note from the page before
+    // Now we need to update all subsequent cached pages, because they each get the last note from the page before
     const cachedPageNumbers = Object.keys(state.cachedPages)
       .map(Number)
       .filter(page => page > 1)
@@ -367,7 +378,7 @@ useEffect(() => {
 
 const handleLogout = () => {
   
-  // Clear user authentication state
+  // Clears user authentication state
   dispatch({ type: 'LOGOUT' });
   localStorage.removeItem('userName');
 };
@@ -402,7 +413,7 @@ const handleLogout = () => {
               className='add-note-button'
               onClick={() => {
                 setShowAddNoteForm(true);
-                // Set author details when opening form
+                // Sets author details when opening form
                 dispatch({ type: 'SET_NEW_NOTE_AUTHOR_NAME', payload: localStorage.getItem('userName') || '' });
                 dispatch({ type: 'SET_NEW_NOTE_AUTHOR_EMAIL', payload: user?.email || '' });
               }}
@@ -428,7 +439,7 @@ const handleLogout = () => {
               <input
                 type="email"
                 placeholder="Author email"
-                value={user?.email || ''} // Use logged-in user's email
+                value={user?.email || ''} // Uses logged-in user's email
                 disabled={true}
                 data-testid="input_new_note_author_email"
               />
@@ -460,7 +471,7 @@ const handleLogout = () => {
       </>
     )}
 
-    {/* Notes list should be outside the user conditional rendering */}
+    {}
     {notes.length === 0 ? (
       <p>No notes available.</p>
     ) : (

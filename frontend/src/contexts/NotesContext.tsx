@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useReducer, ReactNode } from 'react';
 import { Note } from '../types';
 
-// Define the state shape
 interface NotesState {
   notes: Note[];
   currentPage: number;

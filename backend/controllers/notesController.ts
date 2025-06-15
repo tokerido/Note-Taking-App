@@ -1,18 +1,6 @@
 import { Request, Response , NextFunction} from 'express';
 import * as notesService from '../services/notesService.js';
-import user from '../models/user.js';
-import { NoteDocument, NoteInput } from '../models/note.js';
-
-const isValidNote = (req: Request) => {
-    const { title, content, author } = req.body;
-    if (!title || !content) {
-        return false;
-    }
-    if (author && (!author.name || !author.email)) {
-        return false;
-    }
-    return true;
-}
+import { NoteInput } from '../models/note.js';
 
 export const createNote = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -27,7 +15,7 @@ export const createNote = async (req: Request, res: Response, next: NextFunction
 
         // Validate author structure
         if (author && (!author.name || !author.email)) {
-            return res.status(400).json({ message: "Author must have a name and email" });
+            return res.status(400).json({ error: "Author must have a name and email" });
         }
 
         // Validate user authentication
@@ -102,7 +90,7 @@ export const updateNoteById = async (req: Request, res: Response, next: NextFunc
 
         // Validate author structure
         if (author && (!author.name || !author.email)) {
-            return res.status(400).json({ message: "Author must have a name and email" });
+            return res.status(400).json({ error: "Author must have a name and email" });
         }
 
         // Validate user authentication
@@ -137,7 +125,7 @@ export const updateNoteByIndex = async (req: Request, res: Response, next: NextF
 
         // Validate author structure
         if (author && (!author.name || !author.email)) {
-            return res.status(400).json({ message: "Author must have a name and email" });
+            return res.status(400).json({ error: "Author must have a name and email" });
         }
 
         // Validate user authentication
@@ -167,10 +155,10 @@ export const deleteNoteById = async (req: Request, res: Response, next: NextFunc
         if (deletedNote) {
             res.status(204).send();
         } else {
-            res.status(404).json({ message: 'Note not found' });
+            res.status(404).json({ error: 'Note not found' });
         }
     } catch (e) {
-      console.error('Error deleting note:', e); // Added debug log
+      console.error('Error deleting note:', e);
       next(e);
     }
   };

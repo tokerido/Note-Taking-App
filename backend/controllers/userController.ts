@@ -29,7 +29,6 @@ export const signup = async (req: Request, res: Response, next: NextFunction) =>
     try {
         const { name, email, username, password } = req.body;
 
-        // Validate required fields as per README
         if (!name || !email || !username || !password) {
             return res.status(400).json({ error: 'All fields (name, email, username, password) are required' });
         }
