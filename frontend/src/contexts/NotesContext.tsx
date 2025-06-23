@@ -16,7 +16,8 @@ interface NotesState {
   },
   cachedPages: {
     [key: number]: Note[];
-  };
+  },
+  sanitizerOn: boolean;
 }
 
 // Initial state - load from localStorage if available
@@ -37,7 +38,8 @@ const getInitialState = (): NotesState => {
       token: token || null,
       email: email || null
     },
-    cachedPages: {}
+    cachedPages: {},
+    sanitizerOn: true // default
   };
 };
 
@@ -59,7 +61,9 @@ type Action =
   | { type: 'SET_USER'; payload: { token: string; email: string; } }
   | { type: 'LOGOUT' }
   | { type: 'CACHE_PAGE'; payload: { page: number; notes: Note[] } }
-  | { type: 'REMOVE_FROM_CACHE'; payload: number };
+  | { type: 'REMOVE_FROM_CACHE'; payload: number }
+  | { type: 'CLEAR_CACHE' }
+  | { type: 'TOGGLE_SANITIZER'; payload: boolean };
 
 // Reducer function
 const notesReducer = (state: NotesState, action: Action): NotesState => {
@@ -164,6 +168,19 @@ const notesReducer = (state: NotesState, action: Action): NotesState => {
           ...state,
           cachedPages: newCachedPages
         };
+
+        case 'CLEAR_CACHE':
+          return {
+            ...state,
+            cachedPages: {},
+            currentPage: state.currentPage
+          };
+
+        case 'TOGGLE_SANITIZER':
+          return {
+            ...state,
+            sanitizerOn: action.payload
+          };
     default:
       return state;
   }

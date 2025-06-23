@@ -39,13 +39,12 @@ const MainContent: React.FC = () => {
     newNoteTitle,
     newNoteAuthorName,
     newNoteContent,
-    user
+    user,
+    sanitizerOn
   } = state;
 
   const [showAddNoteForm, setShowAddNoteForm] = React.useState(false);
-  const [sanitizerOn, setSanitizerOn] = React.useState(true);
   const totalPages = Math.max(1, Math.ceil(totalNotes / 10));
-
   const fetchingRef = useRef<Set<number>>(new Set());
 
 useEffect(() => {
@@ -411,7 +410,11 @@ const handleLogout = () => {
           <button 
             data-testid="sanitizer"
             className={`sanitizer-button ${sanitizerOn ? 'on' : 'off'}`}
-            onClick={() => setSanitizerOn(!sanitizerOn)}>
+            onClick={() =>  {
+            dispatch({ type: 'TOGGLE_SANITIZER', payload: !sanitizerOn })
+            dispatch({ type: 'SET_NOTIFICATION', payload: `Sanitizer turned ${!sanitizerOn ? 'ON' : 'OFF'}` });
+            dispatch({ type: 'CLEAR_CACHE'})
+            }}>
             Sanitizer: {sanitizerOn ? 'ON' : 'OFF'}
           </button>
           
@@ -484,6 +487,7 @@ const handleLogout = () => {
       <p>No notes available.</p>
     ) : (
       <NotesList
+        key={`notes-list-${sanitizerOn}`}
         notes={notes}
         onEditNote={handleEditNote}
         onDeleteNote={handleDeleteNote}
