@@ -1,12 +1,20 @@
 import React, { useState } from 'react';
 import { Note, NotesListProps } from '../types';
 import { useNotes } from '../contexts/NotesContext';
+import { sanitizeHTML } from './sanitizeHtml';
 
-const NotesList: React.FC<NotesListProps> = ({ notes, onEditNote, onDeleteNote }) => {
+const NotesList: React.FC<NotesListProps> = ({ notes, onEditNote, onDeleteNote, sanitizerStatus}) => {
+ 
   return (
     <div className="notes-list">
       {notes.map((note) => (
-        <NoteItem key={note._id} note={note} onEditNote={onEditNote} onDeleteNote={onDeleteNote} />
+        <NoteItem 
+        key={note._id}
+        note={note}
+        onEditNote={onEditNote}
+        onDeleteNote={onDeleteNote}
+        sanitizerOn={sanitizerStatus}
+        />
       ))}
     </div>
   );
@@ -19,9 +27,10 @@ interface NoteItemProps {
     updatedNote: Note
   ) => void;
   onDeleteNote: (id: string) => void;
+  sanitizerOn: boolean;
 }
 
-const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) => {
+const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote , sanitizerOn}) => {
   const { state } = useNotes();
   const [isEditing, setIsEditing] = useState(false);
   const [editedTitle, setEditedTitle] = useState(note.title);
@@ -29,6 +38,7 @@ const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) =
   const [editedContent, setEditedContent] = useState(note.content);
 
   const canEdit = state.user?.token && note.author?.email && state.user?.email === note.author.email;
+  const sanitizeContent = sanitizerOn ? sanitizeHTML(note.content) : note.content;
 
  const handleSave = () => {
     const updatedNote: Note = {
@@ -119,7 +129,7 @@ const isSaveButtonDisabled = () => {
               `By ${note.author.name} (${note.author.email})` :
               'No author'}
           </small>
-          <p>{note.content}</p>
+          <div dangerouslySetInnerHTML={{ __html: sanitizeContent }} />
           {canEdit &&(
             <div className="note-actions">
               <button data-testid={`edit-${note._id}`} onClick={() => setIsEditing(true)}>

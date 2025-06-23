@@ -11,6 +11,7 @@ export interface NotesListProps {
     updatedNote: Note
   ) => void;
   onDeleteNote: (id: string) => void;
+  sanitizerStatus: boolean;
 }
 
 export interface PaginationProps {

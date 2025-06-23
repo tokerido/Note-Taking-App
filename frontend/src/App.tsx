@@ -43,6 +43,7 @@ const MainContent: React.FC = () => {
   } = state;
 
   const [showAddNoteForm, setShowAddNoteForm] = React.useState(false);
+  const [sanitizerOn, setSanitizerOn] = React.useState(true);
   const totalPages = Math.max(1, Math.ceil(totalNotes / 10));
 
   const fetchingRef = useRef<Set<number>>(new Set());
@@ -406,6 +407,13 @@ const handleLogout = () => {
           <button data-testid="logout" onClick={handleLogout}>
             Logout
           </button>
+
+          <button 
+            data-testid="sanitizer"
+            className={`sanitizer-button ${sanitizerOn ? 'on' : 'off'}`}
+            onClick={() => setSanitizerOn(!sanitizerOn)}>
+            Sanitizer: {sanitizerOn ? 'ON' : 'OFF'}
+          </button>
           
           {!showAddNoteForm ? (
             <button 
@@ -479,6 +487,7 @@ const handleLogout = () => {
         notes={notes}
         onEditNote={handleEditNote}
         onDeleteNote={handleDeleteNote}
+        sanitizerStatus={sanitizerOn}
       />
     )}
 

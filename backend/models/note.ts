@@ -9,6 +9,7 @@ export interface NoteInput {
   title: string;
   author: Author | null;
   content: string;
+  htmlContent: string;//Added for HTML content
   user: mongoose.Schema.Types.ObjectId;
 }
 
@@ -29,6 +30,8 @@ const NoteSchema: Schema = new Schema(
       default: null
     },
     content: { type: String, required: true },
+    // Add htmlContent field to store rich HTML content
+    htmlContent: { type: String, required: false, default: "" },
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

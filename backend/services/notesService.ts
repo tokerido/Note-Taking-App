@@ -1,7 +1,11 @@
 import Note, { NoteInput, NoteDocument } from "../models/note.js";
+import { sanitizeHtmlServer } from "../utils/sanitizer.js";
 
 // Create a new note
-export const createNote = async (noteData: NoteInput) => {
+export const createNote = async (noteData: NoteInput, sanitizeContent = true) => {
+    if (sanitizeContent && noteData.htmlContent) {
+        noteData.htmlContent = sanitizeHtmlServer(noteData.htmlContent);
+    }
     const newNote = new Note(noteData as NoteInput);
     return await newNote.save();
 };
@@ -28,12 +32,19 @@ export const getNoteByIndex = async (index: number) => {
 };
 
 // Update a note by ID
-export const updateNoteById = async (id: string, noteData: Partial<NoteDocument>) => {
+export const updateNoteById = async (id: string, noteData: Partial<NoteDocument>, sanitizeContent = true) => {
+    if (sanitizeContent && noteData.htmlContent) {
+        noteData.htmlContent = sanitizeHtmlServer(noteData.htmlContent);
+    }
     return await Note.findByIdAndUpdate(id, noteData, { new: true });
 };
 
 // Update a note by index
-export const updateNoteByIndex = async (index: number, noteData: Partial<NoteDocument>) => {
+export const updateNoteByIndex =  async (index: number, noteData: Partial<NoteDocument>, sanitizeContent = true) => {
+    // Apply sanitization if requested
+    if (sanitizeContent && noteData.htmlContent) {
+        noteData.htmlContent = sanitizeHtmlServer(noteData.htmlContent);
+    }
     const note = await getNoteByIndex(index);
     return note ? await Note.findByIdAndUpdate(note._id, noteData, { new: true }) : null;
 };

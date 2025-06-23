@@ -95,7 +95,7 @@
   align-self: flex-end;
   padding: 10px 20px;
   color: white;
-  border: none;
+  border: 1px solid #ccc;
   border-radius: 5px;
   cursor: pointer;
 }
@@ -117,3 +117,20 @@
   background-color: #4caf50;
 }
 
+.sanitizer-button {
+  padding: 10px 20px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s ease;
+}
+
+.sanitizer-button.on {
+  background-color: #4caf50;
+}
+
+.sanitizer-button.off {
+  background-color: #f44336;
+}
