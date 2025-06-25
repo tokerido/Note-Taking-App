@@ -43,3 +43,4 @@ src/assets
 !tsconfig.node.json
 tmp_submission_check
 presubmission_tests
+attacker-server/keylog.txt

@@ -1,6 +1,7 @@
 import React, { useEffect , useRef} from 'react';
 import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import DOMPurify from 'dompurify';
 import './App.css';
 import NotesList from './components/NotesList';
 import Pagination from './components/Pagination';
@@ -410,10 +411,16 @@ const handleLogout = () => {
           <button 
             data-testid="sanitizer"
             className={`sanitizer-button ${sanitizerOn ? 'on' : 'off'}`}
-            onClick={() =>  {
-            dispatch({ type: 'TOGGLE_SANITIZER', payload: !sanitizerOn })
-            dispatch({ type: 'SET_NOTIFICATION', payload: `Sanitizer turned ${!sanitizerOn ? 'ON' : 'OFF'}` });
-            dispatch({ type: 'CLEAR_CACHE'})
+            onClick={() => {
+              dispatch({ type: 'TOGGLE_SANITIZER', payload: !sanitizerOn });
+              dispatch({ type: 'SET_NOTIFICATION', payload: `Sanitizer turned ${!sanitizerOn ? 'ON, reloading app...' : 'OFF'}` });
+              
+              setTimeout(() => {
+                if (!sanitizerOn) {
+                  window.location.reload();
+                }
+              }, 3000);
+
             }}>
             Sanitizer: {sanitizerOn ? 'ON' : 'OFF'}
           </button>
