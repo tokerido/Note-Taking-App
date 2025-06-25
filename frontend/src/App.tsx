@@ -1,7 +1,6 @@
 import React, { useEffect , useRef} from 'react';
 import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import DOMPurify from 'dompurify';
 import './App.css';
 import NotesList from './components/NotesList';
 import Pagination from './components/Pagination';

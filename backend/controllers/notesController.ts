@@ -4,7 +4,7 @@ import { NoteInput } from '../models/note.js';
 
 export const createNote = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { title, content,htmlContent, author,sanitize=true } = req.body;
+        const { title, content, author } = req.body;
 
         const userId = req.user?.id;
 
@@ -28,10 +28,9 @@ export const createNote = async (req: Request, res: Response, next: NextFunction
             title: title,
             author: author,
             content: content,
-            htmlContent: htmlContent || content, // Default to regular content if HTML not provided
             user: userId
         };
-        const newNote = await notesService.createNote(noteData,sanitize);
+        const newNote = await notesService.createNote(noteData);
         res.status(201).json(newNote);
     } catch (error) {
         next(error);
@@ -81,7 +80,7 @@ export const getNoteByIndex = async (req: Request, res: Response, next: NextFunc
 export const updateNoteById = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
-        const { title, content,htmlContent, author,sanitize=true } = req.body;
+        const { title, content, author} = req.body;
         const userId = req.user?.id;
 
         // Validate input
@@ -103,11 +102,10 @@ export const updateNoteById = async (req: Request, res: Response, next: NextFunc
         const noteData: NoteInput = {
             title,
             content,
-            htmlContent: htmlContent || content, // Default to regular content if HTML not provided
             author,
             user: userId
         };
-        const updatedNote = await notesService.updateNoteById(req.params.id, noteData,sanitize);
+        const updatedNote = await notesService.updateNoteById(req.params.id, noteData);
         res.status(200).json(updatedNote);
     } catch (e) {
         next(e);
@@ -116,7 +114,7 @@ export const updateNoteById = async (req: Request, res: Response, next: NextFunc
 
 export const updateNoteByIndex = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { title, content,htmlContent, author,sanitize=true } = req.body;
+        const { title, content, author } = req.body;
 
         const userId = req.user?.id;
 
@@ -140,10 +138,9 @@ export const updateNoteByIndex = async (req: Request, res: Response, next: NextF
             title: title,
             author: author,
             content: content,
-            htmlContent: htmlContent || content, // Default to regular content if HTML not provided
             user: userId
         };
-        const updatedNote = await notesService.updateNoteByIndex(parseInt(req.params.i), noteData,sanitize);
+        const updatedNote = await notesService.updateNoteByIndex(parseInt(req.params.i), noteData);
         res.status(200).json(updatedNote);
     } catch (e) {
         next(e);
