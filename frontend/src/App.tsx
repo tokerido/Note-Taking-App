@@ -411,10 +411,11 @@ const handleLogout = () => {
             data-testid="sanitizer"
             className={`sanitizer-button ${sanitizerOn ? 'on' : 'off'}`}
             onClick={() => {
-              dispatch({ type: 'TOGGLE_SANITIZER', payload: !sanitizerOn });
               dispatch({ type: 'SET_NOTIFICATION', payload: `Sanitizer turned ${!sanitizerOn ? 'ON, reloading app...' : 'OFF'}` });
+              dispatch({ type: 'TOGGLE_SANITIZER', payload: !sanitizerOn });
               
               setTimeout(() => {
+                dispatch({ type: 'SET_NOTIFICATION', payload: null });
                 if (!sanitizerOn) {
                   window.location.reload();
                 }
