@@ -134,3 +134,9 @@
 .sanitizer-button.off {
   background-color: #f44336;
 }
+
+.sanitizer-button:disabled {
+  background-color: #9e9e9e;
+  cursor: not-allowed;
+  opacity: 0.7;
+}

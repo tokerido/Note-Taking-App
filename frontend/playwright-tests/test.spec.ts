@@ -990,13 +990,10 @@ test.describe('@xss Rich Notes and XSS Security Tests - HW4', () => {
       await authenticateUser(page);
       await page.goto('http://localhost:3000');
       
-      // Ensure sanitizer is ON
+      // Sanitizer should be ON by default - verify this but don't try to change it
       const sanitizerButton = page.locator('.sanitizer-button');
       const sanitizerText = await sanitizerButton.textContent();
-      if (!sanitizerText?.includes('ON')) {
-        await sanitizerButton.click();
-        await page.waitForTimeout(1000); // Wait for sanitizer to toggle
-      }
+      expect(sanitizerText).toContain('ON');
       
       // Create a note with safe HTML
       await page.click('[name="add_new_note"]');
@@ -1210,13 +1207,10 @@ test.describe('@xss Rich Notes and XSS Security Tests - HW4', () => {
       await authenticateUser(page);
       await page.goto('http://localhost:3000');
       
-      // Ensure sanitizer is ON
+      // Sanitizer should be ON by default - verify this but don't try to change it
       const sanitizerButton = page.locator('.sanitizer-button');
       const sanitizerText = await sanitizerButton.textContent();
-      if (!sanitizerText?.includes('ON')) {
-        await sanitizerButton.click();
-        await page.waitForTimeout(3000); // Wait for page reload
-      }
+      expect(sanitizerText).toContain('ON');
       
       // Create note with script tag
       await page.click('[name="add_new_note"]');
@@ -1243,13 +1237,10 @@ test.describe('@xss Rich Notes and XSS Security Tests - HW4', () => {
       await authenticateUser(page);
       await page.goto('http://localhost:3000');
       
-      // Ensure sanitizer is ON
+      // Sanitizer should be ON by default - verify this but don't try to change it
       const sanitizerButton = page.locator('.sanitizer-button');
       const sanitizerText = await sanitizerButton.textContent();
-      if (!sanitizerText?.includes('ON')) {
-        await sanitizerButton.click();
-        await page.waitForTimeout(3000);
-      }
+      expect(sanitizerText).toContain('ON');
       
       // Create note with event handlers
       await page.click('[name="add_new_note"]');
@@ -1283,13 +1274,10 @@ test.describe('@xss Rich Notes and XSS Security Tests - HW4', () => {
       // Clear logs
       await page.request.delete('http://localhost:8000/logs');
       
-      // Ensure sanitizer is ON
+      // Sanitizer should be ON by default - verify this but don't try to change it
       const sanitizerButton = page.locator('.sanitizer-button');
       const sanitizerText = await sanitizerButton.textContent();
-      if (!sanitizerText?.includes('ON')) {
-        await sanitizerButton.click();
-        await page.waitForTimeout(3000);
-      }
+      expect(sanitizerText).toContain('ON');
       
       // Try to inject keylogger
       await page.click('[name="add_new_note"]');
@@ -1334,7 +1322,7 @@ test.describe('@xss Rich Notes and XSS Security Tests - HW4', () => {
   });
 
   test.describe('Sanitizer Toggle Functionality', () => {
-    test('should toggle sanitizer state and show appropriate button text', async ({ page }) => {
+    test('should start with sanitizer ON and allow turning it OFF only once', async ({ page }) => {
       await authenticateUser(page);
       await page.goto('http://localhost:3000');
       
@@ -1343,24 +1331,20 @@ test.describe('@xss Rich Notes and XSS Security Tests - HW4', () => {
       // Check initial state (should be ON by default)
       await expect(sanitizerButton).toContainText('ON');
       await expect(sanitizerButton).toHaveClass(/on/);
+      await expect(sanitizerButton).not.toBeDisabled();
       
-      // Toggle to OFF
+      // Turn sanitizer OFF (this should be the only time we can do this)
       await sanitizerButton.click();
       await page.waitForTimeout(1000);
       
       await expect(sanitizerButton).toContainText('OFF');
       await expect(sanitizerButton).toHaveClass(/off/);
       
-      // Toggle back to ON (will reload page)
-      await sanitizerButton.click();
-      await page.waitForTimeout(4000); // Wait for reload
-      
-      const newSanitizerButton = page.locator('.sanitizer-button');
-      await expect(newSanitizerButton).toContainText('ON');
-      await expect(newSanitizerButton).toHaveClass(/on/);
+      // Button should now be disabled and cannot be clicked again
+      await expect(sanitizerButton).toBeDisabled();
     });
 
-    test('should maintain sanitizer state across page navigation', async ({ page }) => {
+    test('should maintain sanitizer OFF state across page navigation once disabled', async ({ page }) => {
       await authenticateUser(page);
       await page.goto('http://localhost:3000');
       
@@ -1375,18 +1359,19 @@ test.describe('@xss Rich Notes and XSS Security Tests - HW4', () => {
       await page.click('button[name="next"]');
       await waitForUIUpdate(page);
       
-      // Check that sanitizer is still OFF
+      // Check that sanitizer is still OFF and button is disabled
       const newSanitizerButton = page.locator('.sanitizer-button');
       await expect(newSanitizerButton).toContainText('OFF');
+      await expect(newSanitizerButton).toBeDisabled();
     });
 
-    test('should show notification when toggling sanitizer', async ({ page }) => {
+    test('should show notification when turning sanitizer OFF', async ({ page }) => {
       await authenticateUser(page);
       await page.goto('http://localhost:3000');
       
       const sanitizerButton = page.locator('.sanitizer-button');
       
-      // Toggle sanitizer and check for notification
+      // Turn sanitizer OFF and check for notification
       await sanitizerButton.click();
       await page.waitForTimeout(1000); // Wait for notification to appear
       
@@ -1398,6 +1383,7 @@ test.describe('@xss Rich Notes and XSS Security Tests - HW4', () => {
       
       // Check that it contains sanitizer-related text
       await expect(notification).toContainText('Sanitizer');
+      await expect(notification).toContainText('OFF');
     });
   });
 
@@ -1406,12 +1392,10 @@ test.describe('@xss Rich Notes and XSS Security Tests - HW4', () => {
       await authenticateUser(page);
       await page.goto('http://localhost:3000');
       
-      // Test with sanitizer ON
+      // Sanitizer should be ON by default - verify this
       const sanitizerButton = page.locator('.sanitizer-button');
-      if (!(await sanitizerButton.textContent())?.includes('ON')) {
-        await sanitizerButton.click();
-        await page.waitForTimeout(3000);
-      }
+      const sanitizerText = await sanitizerButton.textContent();
+      expect(sanitizerText).toContain('ON');
       
       await page.click('[name="add_new_note"]');
       await page.fill('[data-testid="input_new_note_title"]', 'Mixed Content Test');
@@ -1519,12 +1503,10 @@ test.describe('@xss Rich Notes and XSS Security Tests - HW4', () => {
       await authenticateUser(page);
       await page.goto('http://localhost:3000');
       
-      // Ensure sanitizer is ON
+      // Sanitizer should be ON by default - verify this
       const sanitizerButton = page.locator('.sanitizer-button');
-      if (!(await sanitizerButton.textContent())?.includes('ON')) {
-        await sanitizerButton.click();
-        await page.waitForTimeout(3000);
-      }
+      const sanitizerText = await sanitizerButton.textContent();
+      expect(sanitizerText).toContain('ON');
 
       // Create note with safe content first
       await page.click('[name="add_new_note"]');

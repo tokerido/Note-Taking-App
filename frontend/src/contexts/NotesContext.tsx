@@ -18,6 +18,7 @@ interface NotesState {
     [key: number]: Note[];
   },
   sanitizerOn: boolean;
+  sanitizerEverDisabled: boolean;
 }
 
 // Initial state - load from localStorage if available
@@ -39,7 +40,8 @@ const getInitialState = (): NotesState => {
       email: email || null
     },
     cachedPages: {},
-    sanitizerOn: true // default
+    sanitizerOn: true, // default
+    sanitizerEverDisabled: false // starts false, becomes true once disabled
   };
 };
 
@@ -63,7 +65,7 @@ type Action =
   | { type: 'CACHE_PAGE'; payload: { page: number; notes: Note[] } }
   | { type: 'REMOVE_FROM_CACHE'; payload: number }
   | { type: 'CLEAR_CACHE' }
-  | { type: 'TOGGLE_SANITIZER'; payload: boolean };
+  | { type: 'DISABLE_SANITIZER' };
 
 // Reducer function
 const notesReducer = (state: NotesState, action: Action): NotesState => {
@@ -176,10 +178,11 @@ const notesReducer = (state: NotesState, action: Action): NotesState => {
             currentPage: state.currentPage
           };
 
-        case 'TOGGLE_SANITIZER':
+        case 'DISABLE_SANITIZER':
           return {
             ...state,
-            sanitizerOn: action.payload
+            sanitizerOn: false,
+            sanitizerEverDisabled: true
           };
     default:
       return state;

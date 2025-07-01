@@ -40,7 +40,8 @@ const MainContent: React.FC = () => {
     newNoteAuthorName,
     newNoteContent,
     user,
-    sanitizerOn
+    sanitizerOn,
+    sanitizerEverDisabled
   } = state;
 
   const [showAddNoteForm, setShowAddNoteForm] = React.useState(false);
@@ -410,19 +411,18 @@ const handleLogout = () => {
           <button 
             data-testid="sanitizer"
             className={`sanitizer-button ${sanitizerOn ? 'on' : 'off'}`}
+            disabled={sanitizerEverDisabled}
             onClick={() => {
-              dispatch({ type: 'SET_NOTIFICATION', payload: `Sanitizer turned ${!sanitizerOn ? 'ON, reloading app...' : 'OFF'}` });
-              dispatch({ type: 'TOGGLE_SANITIZER', payload: !sanitizerOn });
-              
-              setTimeout(() => {
-                dispatch({ type: 'SET_NOTIFICATION', payload: null });
-                if (!sanitizerOn) {
-                  window.location.reload();
-                }
-              }, 3000);
-
+              if (!sanitizerEverDisabled && sanitizerOn) {
+                dispatch({ type: 'SET_NOTIFICATION', payload: 'Sanitizer turned OFF' });
+                dispatch({ type: 'DISABLE_SANITIZER' });
+                
+                setTimeout(() => {
+                  dispatch({ type: 'SET_NOTIFICATION', payload: null });
+                }, 3000);
+              }
             }}>
-            Sanitizer: {sanitizerOn ? 'ON' : 'OFF'}
+            Sanitizer: {sanitizerOn ? 'ON' : 'OFF'} 
           </button>
           
           {!showAddNoteForm ? (
