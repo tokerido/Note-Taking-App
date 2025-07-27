@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "pretest": "start /B node ../attacker_server.js",
     "test": "playwright test",
     "test_crud": "playwright test --grep @crud",
     "test_xss": "playwright test --grep @xss",
