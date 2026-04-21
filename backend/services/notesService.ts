@@ -1,4 +1,4 @@
-import Note, { NoteInput, NoteDocument } from "../models/Note.js";
+import Note, { NoteInput, NoteDocument } from "../models/note.js";
 
 // Create a new note
 export const createNote = async (noteData: NoteInput) => {
@@ -33,7 +33,7 @@ export const updateNoteById = async (id: string, noteData: Partial<NoteDocument>
 };
 
 // Update a note by index
-export const updateNoteByIndex = async (index: number, noteData: Partial<NoteDocument>) => {
+export const updateNoteByIndex =  async (index: number, noteData: Partial<NoteDocument>) => {
     const note = await getNoteByIndex(index);
     return note ? await Note.findByIdAndUpdate(note._id, noteData, { new: true }) : null;
 };

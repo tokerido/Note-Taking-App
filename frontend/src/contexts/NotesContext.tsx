@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useReducer, ReactNode } from 'react';
 import { Note } from '../types';
 
-// Define the state shape
 interface NotesState {
   notes: Note[];
   currentPage: number;
@@ -11,19 +10,42 @@ interface NotesState {
   newNoteAuthorName: string;
   newNoteAuthorEmail: string;
   newNoteContent: string;
+   user: {
+    token: string | null;
+    email: string | null;
+  },
+  cachedPages: {
+    [key: number]: Note[];
+  },
+  sanitizerOn: boolean;
+  sanitizerEverDisabled: boolean;
 }
 
-// Initial state
-const initialState: NotesState = {
-  notes: [],
-  currentPage: 1,
-  totalNotes: 0,
-  notification: null,
-  newNoteTitle: '',
-  newNoteAuthorName: '',
-  newNoteAuthorEmail: '',
-  newNoteContent: ''
+// Initial state - load from localStorage if available
+const getInitialState = (): NotesState => {
+  const token = localStorage.getItem('token');
+  const email = localStorage.getItem('userEmail');
+  
+  return {
+    notes: [],
+    currentPage: 1,
+    totalNotes: 0,
+    notification: null,
+    newNoteTitle: '',
+    newNoteAuthorName: '',
+    newNoteAuthorEmail: '',
+    newNoteContent: '',
+    user: {
+      token: token || null,
+      email: email || null
+    },
+    cachedPages: {},
+    sanitizerOn: true, // default
+    sanitizerEverDisabled: false // starts false, becomes true once disabled
+  };
 };
+
+const initialState: NotesState = getInitialState();
 
 // Define action types
 type Action = 
@@ -37,7 +59,13 @@ type Action =
   | { type: 'CLEAR_NEW_NOTE_FORM' }
   | { type: 'ADD_NOTE'; payload: Note }
   | { type: 'UPDATE_NOTE'; payload: Note }
-  | { type: 'DELETE_NOTE'; payload: string };
+  | { type: 'DELETE_NOTE'; payload: string }
+  | { type: 'SET_USER'; payload: { token: string; email: string; } }
+  | { type: 'LOGOUT' }
+  | { type: 'CACHE_PAGE'; payload: { page: number; notes: Note[] } }
+  | { type: 'REMOVE_FROM_CACHE'; payload: number }
+  | { type: 'CLEAR_CACHE' }
+  | { type: 'DISABLE_SANITIZER' };
 
 // Reducer function
 const notesReducer = (state: NotesState, action: Action): NotesState => {
@@ -105,6 +133,57 @@ const notesReducer = (state: NotesState, action: Action): NotesState => {
         notes: state.notes.filter(note => note._id !== action.payload),
         totalNotes: state.totalNotes - 1
       };
+    case 'SET_USER':
+      // Store in localStorage for persistence
+      localStorage.setItem('token', action.payload.token);
+      localStorage.setItem('userEmail', action.payload.email);
+      return {
+        ...state,
+        user: action.payload
+      };
+    case 'LOGOUT':
+      // Clear from localStorage
+      localStorage.removeItem('token');
+      localStorage.removeItem('userEmail');
+      localStorage.removeItem('userName');
+      return {
+        ...state,
+        user: {
+          token: null,
+          email: null
+        }
+      };
+
+    case 'CACHE_PAGE':
+      return {
+        ...state,
+        cachedPages: {
+          ...state.cachedPages,
+          [action.payload.page]: action.payload.notes
+        }
+      };
+
+      case 'REMOVE_FROM_CACHE':
+        const newCachedPages = { ...state.cachedPages };
+        delete newCachedPages[action.payload];
+        return {
+          ...state,
+          cachedPages: newCachedPages
+        };
+
+        case 'CLEAR_CACHE':
+          return {
+            ...state,
+            cachedPages: {},
+            currentPage: state.currentPage
+          };
+
+        case 'DISABLE_SANITIZER':
+          return {
+            ...state,
+            sanitizerOn: false,
+            sanitizerEverDisabled: true
+          };
     default:
       return state;
   }
@@ -119,7 +198,7 @@ interface NotesContextProps {
 const NotesContext = createContext<NotesContextProps | undefined>(undefined);
 
 // Context provider component
-export const NotesProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export function NotesProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(notesReducer, initialState);
 
   return (
@@ -127,13 +206,13 @@ export const NotesProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       {children}
     </NotesContext.Provider>
   );
-};
+}
 
 // Custom hook to use the notes context
-export const useNotes = () => {
+export function useNotes() {
   const context = useContext(NotesContext);
   if (context === undefined) {
     throw new Error('useNotes must be used within a NotesProvider');
   }
-  return context;
-};
+  return context;
+}

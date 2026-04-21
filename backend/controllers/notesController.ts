@@ -1,36 +1,36 @@
 import { Request, Response , NextFunction} from 'express';
 import * as notesService from '../services/notesService.js';
-import { CustomError } from '../utils/errorHandler.js';
-import { count } from 'console';
-import Note from "../models/Note";
-
-const isValidNote = (req: Request) => {
-    const { title, content, author } = req.body;
-    if (!title || !content) {
-        return false;
-    }
-    if (author && (!author.name || !author.email)) {
-        return false;
-    }
-    return true;
-}
+import { NoteInput } from '../models/note.js';
 
 export const createNote = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { title, content, author } = req.body;
 
+        const userId = req.user?.id;
+
         // Validate input
         if (!title || !content) {
-            return res.status(400).json({ message: "Title and content are required" });
+            return res.status(400).json({ error: "Title and content are required" });
         }
 
         // Validate author structure
         if (author && (!author.name || !author.email)) {
-            return res.status(400).json({ message: "Author must have a name and email" });
+            return res.status(400).json({ error: "Author must have a name and email" });
+        }
+
+        // Validate user authentication
+        if (!userId) {
+            return res.status(401).json({ error: 'User not authenticated' });
         }
 
         // Create the note
-        const newNote = await notesService.createNote({ title, content, author });
+        const noteData: NoteInput = {
+            title: title,
+            author: author,
+            content: content,
+            user: userId
+        };
+        const newNote = await notesService.createNote(noteData);
         res.status(201).json(newNote);
     } catch (error) {
         next(error);
@@ -57,7 +57,7 @@ export const getNoteById = async (req: Request, res: Response, next: NextFunctio
         if (note) {
             res.status(200).json(note);
         } else {
-            res.status(404).json({ message: 'Note not found' });
+            res.status(404).json({ error: 'Note not found' });
         }
     } catch (e) {
         next(e);
@@ -70,7 +70,7 @@ export const getNoteByIndex = async (req: Request, res: Response, next: NextFunc
         if (note) {
             res.status(200).json(note);
         } else {
-            res.status(404).json({ message: 'Note not found' });
+            res.status(404).json({ error: 'Note not found' });
         }
     } catch (e) {
         next(e);
@@ -79,20 +79,33 @@ export const getNoteByIndex = async (req: Request, res: Response, next: NextFunc
 
 export const updateNoteById = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { title, content, author } = req.body;
+
+        const { title, content, author} = req.body;
+        const userId = req.user?.id;
 
         // Validate input
         if (!title || !content) {
-            return res.status(400).json({ message: "Title and content are required" });
+            return res.status(400).json({ error: "Title and content are required" });
         }
 
         // Validate author structure
         if (author && (!author.name || !author.email)) {
-            return res.status(400).json({ message: "Author must have a name and email" });
+            return res.status(400).json({ error: "Author must have a name and email" });
+        }
+
+        // Validate user authentication
+        if (!userId) {
+            return res.status(401).json({ error: 'User not authenticated' });
         }
 
         // Update the note
-        const updatedNote = await notesService.updateNoteById(req.params.id, req.body);
+        const noteData: NoteInput = {
+            title,
+            content,
+            author,
+            user: userId
+        };
+        const updatedNote = await notesService.updateNoteById(req.params.id, noteData);
         res.status(200).json(updatedNote);
     } catch (e) {
         next(e);
@@ -103,18 +116,31 @@ export const updateNoteByIndex = async (req: Request, res: Response, next: NextF
     try {
         const { title, content, author } = req.body;
 
+        const userId = req.user?.id;
+
         // Validate input
         if (!title || !content) {
-            return res.status(400).json({ message: "Title and content are required" });
+            return res.status(400).json({ error: "Title and content are required" });
         }
 
         // Validate author structure
         if (author && (!author.name || !author.email)) {
-            return res.status(400).json({ message: "Author must have a name and email" });
+            return res.status(400).json({ error: "Author must have a name and email" });
         }
 
+        // Validate user authentication
+        if (!userId) {
+            return res.status(401).json({ error: 'User not authenticated' });
+        }
+        
         // Update the note
-        const updatedNote = await notesService.updateNoteByIndex(parseInt(req.params.i), req.body);
+        const noteData: NoteInput = {
+            title: title,
+            author: author,
+            content: content,
+            user: userId
+        };
+        const updatedNote = await notesService.updateNoteByIndex(parseInt(req.params.i), noteData);
         res.status(200).json(updatedNote);
     } catch (e) {
         next(e);
@@ -123,15 +149,16 @@ export const updateNoteByIndex = async (req: Request, res: Response, next: NextF
 
 export const deleteNoteById = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { id } = req.params;
-      const deletedNote = await notesService.deleteNoteById(req.params.id);
-      if (deletedNote) {
-        res.status(204).send();
-      } else {
-        res.status(404).json({ message: 'Note not found' });
-      }
+        const { id } = req.params;
+
+        const deletedNote = await notesService.deleteNoteById(req.params.id);
+        if (deletedNote) {
+            res.status(204).send();
+        } else {
+            res.status(404).json({ error: 'Note not found' });
+        }
     } catch (e) {
-      console.error('Error deleting note:', e); // Added debug log
+      console.error('Error deleting note:', e);
       next(e);
     }
   };
@@ -142,7 +169,7 @@ export const deleteNoteByIndex = async (req: Request, res: Response, next: NextF
         if (deletedNote) {
             res.status(204).send();
         } else {
-            res.status(404).json({ message: 'Note not found' });
+            res.status(404).json({ error: 'Note not found' });
         }
     } catch (e) {
         next(e);

@@ -1,4 +1,5 @@
 import express from 'express';
+import  authenticator from '../middlewares/authenticator.js';
 import {
   getNotes,
   getNoteById,
@@ -10,15 +11,16 @@ import {
   getNoteByIndex
 } from '../controllers/notesController.js';
 
-const router = express.Router();
+const notesRouter = express.Router();
 
-router.get('/notes', getNotes);
-router.get('/notes/:id', getNoteById);
-router.post('/notes', createNote);
-router.put('/notes/:id', updateNoteById);
-router.delete('/notes/:id', deleteNoteById);
-router.put('/notes/by-index/:i', updateNoteByIndex);
-router.get('/notes/by-index/:i', getNoteByIndex);
-router.delete('/notes/by-index/:i', deleteNoteByIndex);
+notesRouter.get('/notes', getNotes);
+notesRouter.get('/notes/:id', getNoteById);
+notesRouter.get('/notes/by-index/:i', getNoteByIndex);
 
-export default router;
+notesRouter.post('/notes', authenticator, createNote);
+notesRouter.put('/notes/:id', authenticator, updateNoteById);
+notesRouter.delete('/notes/:id', authenticator, deleteNoteById);
+notesRouter.put('/notes/by-index/:i', authenticator, updateNoteByIndex);
+notesRouter.delete('/notes/by-index/:i', authenticator, deleteNoteByIndex);
+
+export default notesRouter;

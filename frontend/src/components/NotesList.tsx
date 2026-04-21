@@ -1,11 +1,20 @@
 import React, { useState } from 'react';
 import { Note, NotesListProps } from '../types';
+import { useNotes } from '../contexts/NotesContext';
+import { sanitizeHTML } from './sanitizeHtml';
 
-const NotesList: React.FC<NotesListProps> = ({ notes, onEditNote, onDeleteNote }) => {
+const NotesList: React.FC<NotesListProps> = ({ notes, onEditNote, onDeleteNote, sanitizerStatus}) => {
+ 
   return (
     <div className="notes-list">
       {notes.map((note) => (
-        <NoteItem key={note._id} note={note} onEditNote={onEditNote} onDeleteNote={onDeleteNote} />
+        <NoteItem 
+        key={note._id}
+        note={note}
+        onEditNote={onEditNote}
+        onDeleteNote={onDeleteNote}
+        sanitizerOn={sanitizerStatus}
+        />
       ))}
     </div>
   );
@@ -18,22 +27,27 @@ interface NoteItemProps {
     updatedNote: Note
   ) => void;
   onDeleteNote: (id: string) => void;
+  sanitizerOn: boolean;
 }
 
-const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) => {
+const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote , sanitizerOn}) => {
+  const { state } = useNotes();
   const [isEditing, setIsEditing] = useState(false);
   const [editedTitle, setEditedTitle] = useState(note.title);
   const [editedAuthorName, setEditedAuthorName] = note.author ? useState(note.author.name) : useState('');
-  const [editedAuthorEmail, setEditedAuthorEmail] = note.author ? useState(note.author.email) : useState('');
   const [editedContent, setEditedContent] = useState(note.content);
 
-  const handleSave = () => {
+  const canEdit = state.user?.token && note.author?.email && state.user?.email === note.author.email;
+  const sanitizeContent = sanitizerOn ? sanitizeHTML(note.content) : note.content;
+
+ const handleSave = () => {
     const updatedNote: Note = {
       ...note,
       title: editedTitle,
-      author: editedAuthorName && editedAuthorEmail ?
-        { name: editedAuthorName, email: editedAuthorEmail } :
-        null, // Set author to null if name or email is missing
+      author: {
+        name: editedAuthorName,
+        email: note.author?.email || '', // Keeps original email
+      },
       content: editedContent,
     };
 
@@ -42,24 +56,17 @@ const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) =
   };
 
   const handleCancel = () => {
-    setEditedTitle(note.title);
-    note.author ? setEditedAuthorName(note.author.name) : setEditedAuthorName('');
-    note.author ? setEditedAuthorEmail(note.author.email) : setEditedAuthorEmail('');
-    setEditedContent(note.content);
-    setIsEditing(false);
-  };
+  setEditedTitle(note.title);
+  note.author ? setEditedAuthorName(note.author.name) : setEditedAuthorName('');
+  setEditedContent(note.content);
+  setIsEditing(false);
+};
 
-  const isSaveButtonDisabled = () => {
+const isSaveButtonDisabled = () => {
   if (!editedTitle.trim() || !editedContent.trim()) {
-    return true; // Disable button if title or content is empty
+    return true;
   }
-
-  // Check if author is valid (both name and email are provided, or neither is provided)
-  const isAuthorValid =
-    (!editedAuthorName.trim() && !editedAuthorEmail.trim()) ||
-    (editedAuthorName.trim() && editedAuthorEmail.trim());
-
-  return !isAuthorValid; // Disable button if author is invalid
+  return false;
 };
 
   return (
@@ -92,8 +99,8 @@ const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) =
               type="email"
               id={`author-email-${note._id}`}
               data-testid={`text_input_author_email-${note._id}`}
-              value={editedAuthorEmail}
-              onChange={(e) => setEditedAuthorEmail(e.target.value)}
+              value={note.author?.email || ''}
+              disabled={true} // Makes email read-only
             />
           </div>
           <div className="form-group">
@@ -122,13 +129,17 @@ const NoteItem: React.FC<NoteItemProps> = ({ note, onEditNote, onDeleteNote }) =
               `By ${note.author.name} (${note.author.email})` :
               'No author'}
           </small>
-          <p>{note.content}</p>
-          <button data-testid={`delete-${note._id}`} onClick={() => onDeleteNote(note._id)}>
-            Delete
-          </button>
-          <button data-testid={`edit-${note._id}`} onClick={() => setIsEditing(true)}>
-            Edit
-          </button>
+          <div dangerouslySetInnerHTML={{ __html: sanitizeContent }} />
+          {canEdit &&(
+            <div className="note-actions">
+              <button data-testid={`edit-${note._id}`} onClick={() => setIsEditing(true)}>
+                Edit
+              </button>
+              <button data-testid={`delete-${note._id}`} onClick={() => onDeleteNote(note._id)}>
+                Delete
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>

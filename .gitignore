@@ -28,6 +28,9 @@ testConnection.ts
 backend/.env
 frontend/test-results/*
 frontend/playwright-report/*
+presubmission_tests/
+tmp_submission_check/
+data/
 presubmission.sh
 eslint.config.js
 src/vite-env.d.ts
@@ -38,3 +41,6 @@ src/assets
 !tsconfig.app.json
 !tsconfig.json
 !tsconfig.node.json
+tmp_submission_check
+presubmission_tests
+attacker-server/keylog.txt
